@@ -1,0 +1,3 @@
+# Flat `networking.x = ...; networking.y = ...;` style is intentional:
+# each setting sits next to its own comment.
+disabled = [ "repeated_keys" ]

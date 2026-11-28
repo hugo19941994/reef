@@ -19,19 +19,24 @@
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [
-      80 443   # Traefik ingress (bundled with k3s)
-      6443     # Kubernetes API (for kubectl from your Mac)
+      80
+      443 # Traefik ingress (bundled with k3s)
+      6443 # Kubernetes API (for kubectl from your Mac)
     ];
     # cni0/flannel.1: let pods reach services on the host (e.g. CoreDNS -> API server).
     # tailscale0: anything coming over the tailnet is trusted.
-    trustedInterfaces = [ "cni0" "flannel.1" "tailscale0" ];
+    trustedInterfaces = [
+      "cni0"
+      "flannel.1"
+      "tailscale0"
+    ];
   };
 
   # Tailscale on the host, so it keeps working even if k3s is broken.
   # After the first boot, run `tailscale up` once to log in to your tailnet.
   services.tailscale = {
     enable = true;
-    openFirewall = true;   # UDP 41641 for direct (non-relayed) connections
+    openFirewall = true; # UDP 41641 for direct (non-relayed) connections
   };
 
   # Single-node k3s server. Kubeconfig ends up in /etc/rancher/k3s/k3s.yaml
@@ -40,7 +45,7 @@
     role = "server";
     extraFlags = [
       "--tls-san=2.31.221.121"
-      "--tls-san=octo"   # kubectl over Tailscale (MagicDNS name)
+      "--tls-san=octo" # kubectl over Tailscale (MagicDNS name)
       "--write-kubeconfig-mode=0600"
     ];
   };
@@ -61,7 +66,10 @@
   zramSwap.enable = true;
   nix.settings = {
     auto-optimise-store = true;
-    experimental-features = [ "nix-command" "flakes" ];
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
   };
   nix.gc = {
     automatic = true;
@@ -69,7 +77,11 @@
     options = "--delete-older-than 14d";
   };
 
-  environment.systemPackages = with pkgs; [ vim git htop ];
+  environment.systemPackages = with pkgs; [
+    vim
+    git
+    htop
+  ];
 
   # Set once at install time. Do not change it when upgrading NixOS.
   system.stateVersion = "26.05";

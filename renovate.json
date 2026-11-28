@@ -1,0 +1,30 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "nix": { "enabled": true },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "NixOS release channel in flake.nix",
+      "managerFilePatterns": ["/^flake\\.nix$/"],
+      "matchStrings": ["github:NixOS/nixpkgs/nixos-(?<currentValue>\\d+\\.\\d+)"],
+      "depNameTemplate": "NixOS/nixpkgs",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDepNames": ["NixOS/nixpkgs"],
+      "matchManagers": ["custom.regex"],
+      "labels": ["nixos-release"],
+      "prBodyNotes": [
+        "Major NixOS release upgrade. Read the release notes before merging: https://nixos.org/manual/nixos/stable/release-notes"
+      ]
+    }
+  ]
+}

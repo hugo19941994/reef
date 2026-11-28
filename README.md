@@ -63,3 +63,21 @@ ssh root@2.31.221.121 tailscale up
 ```
 
 Open the login URL it prints. Afterwards `ssh root@octo` works from any device on the tailnet.
+
+## Tooling
+
+| Command | What it does |
+|---|---|
+| `nix fmt` | Format all `.nix` files (nixfmt) |
+| `nix flake check --no-build --all-systems` | Evaluate the full NixOS config: catches typos, wrong types, removed options |
+| `nix run nixpkgs#statix -- check .` | Lint for anti-patterns (config in `statix.toml`) |
+| `nix run nixpkgs#deadnix -- --fail .` | Find unused code |
+
+CI (`.github/workflows/check.yml`) runs all four on every push and PR.
+
+**Renovate** (`renovate.json`) opens PRs for:
+- `flake.lock` updates, weekly on Monday mornings
+- GitHub Actions versions
+- New NixOS releases (`nixos-26.05` → `nixos-26.11`), labelled `nixos-release`. Read the release notes before merging.
+
+After merging any of these, `git pull` and deploy (see above). **Never change `system.stateVersion`.**

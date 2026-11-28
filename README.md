@@ -75,7 +75,7 @@ Open the login URL it prints. Afterwards `ssh root@octo` works from any device o
 
 CI (`.github/workflows/check.yml`) runs all four on every push and PR.
 
-**Renovate** (`renovate.json`) opens PRs for:
+**Renovate** (`.github/renovate.json`) opens PRs for:
 - `flake.lock` updates, weekly on Monday mornings
 - GitHub Actions versions
 - New NixOS releases (`nixos-26.05` → `nixos-26.11`), labelled `nixos-release`. Read the release notes before merging.

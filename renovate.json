@@ -1,17 +1,29 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
-  "nix": { "enabled": true },
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "dependencyDashboardApproval": false,
+  "nix": {
+    "enabled": true
+  },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on monday"]
+    "schedule": [
+      "before 6am on monday"
+    ]
   },
   "customManagers": [
     {
       "customType": "regex",
       "description": "NixOS release channel in flake.nix",
-      "managerFilePatterns": ["/^flake\\.nix$/"],
-      "matchStrings": ["github:NixOS/nixpkgs/nixos-(?<currentValue>\\d+\\.\\d+)"],
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "github:NixOS/nixpkgs/nixos-(?<currentValue>\\d+\\.\\d+)"
+      ],
       "depNameTemplate": "NixOS/nixpkgs",
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
@@ -19,9 +31,30 @@
   ],
   "packageRules": [
     {
-      "matchDepNames": ["NixOS/nixpkgs"],
-      "matchManagers": ["custom.regex"],
-      "labels": ["nixos-release"],
+      "description": "Built-in nix manager tracks branches and proposes nixos-XX.YY as soon as the beta branch exists. Release upgrades come from the tag-based custom manager below instead; this one only does lock file maintenance.",
+      "matchManagers": [
+        "nix"
+      ],
+      "matchDepNames": [
+        "nixpkgs"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDepNames": [
+        "NixOS/nixpkgs"
+      ],
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "labels": [
+        "nixos-release"
+      ],
       "prBodyNotes": [
         "Major NixOS release upgrade. Read the release notes before merging: https://nixos.org/manual/nixos/stable/release-notes"
       ]

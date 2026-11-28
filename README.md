@@ -43,10 +43,15 @@ in the boot menu via the Hetzner web console.
 
 ## kubectl from the Mac
 
+Adds an `octo` context to `~/.kube/config` (server address `octo` = Tailscale MagicDNS;
+use `2.31.221.121` instead if you're not on the tailnet).
+
 ```sh
 scp root@2.31.221.121:/etc/rancher/k3s/k3s.yaml ~/.kube/octo.yaml
-sed -i '' 's/127.0.0.1/2.31.221.121/' ~/.kube/octo.yaml
-KUBECONFIG=~/.kube/octo.yaml kubectl get nodes
+sed -i '' -e 's/127.0.0.1/octo/' -e 's/: default$/: octo/' ~/.kube/octo.yaml
+chmod 600 ~/.kube/octo.yaml
+KUBECONFIG=~/.kube/config:~/.kube/octo.yaml kubectl config view --flatten > /tmp/kc && mv /tmp/kc ~/.kube/config
+kubectl --context octo get nodes
 ```
 
 ## Tailscale

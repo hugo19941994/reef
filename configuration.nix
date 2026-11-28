@@ -38,6 +38,9 @@
   services.k3s = {
     enable = true;
     role = "server";
+    # Pinned Kubernetes minor version. `nix flake update` only brings patch
+    # releases; bump this one minor at a time (1.35 -> 1.36), never skip.
+    package = pkgs.k3s_1_35;
     extraFlags = [
       "--tls-san=2.31.221.121"
       "--tls-san=octo"   # kubectl over Tailscale (MagicDNS name)

@@ -8,7 +8,12 @@
   };
 
   outputs =
-    { nixpkgs, disko, ... }:
+    {
+      self,
+      nixpkgs,
+      disko,
+      ...
+    }:
     let
       # Systems we run tooling on: the Mac, CI runners, and octo itself.
       forAllSystems = nixpkgs.lib.genAttrs [
@@ -24,6 +29,9 @@
           disko.nixosModules.disko
           ./disk-config.nix
           ./configuration.nix
+          ./deploy.nix
+          # Lets `nixos-version --configuration-revision` show the deployed git commit.
+          { system.configurationRevision = self.rev or self.dirtyRev or null; }
         ];
       };
 

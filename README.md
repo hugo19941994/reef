@@ -25,6 +25,19 @@ ssh-keygen -R 2.31.221.121   # host key changes after install
 
 ## Deploy changes
 
+**Automatic:** push to `main`. Within ~1 minute octo pulls the new commit and runs
+`nixos-rebuild switch` on itself (see `deploy.nix`). Watch it with:
+
+```sh
+ssh root@octo journalctl -u reef-deploy -f
+ssh root@octo nixos-version --configuration-revision   # commit currently deployed
+```
+
+A commit that fails to deploy is not retried; push a fix (or `rm /var/lib/reef-deploy/last-rev`).
+Note: a manual deploy from the Mac (below) is only temporary; the next push to `main` replaces it.
+
+**Manual** (testing uncommitted changes):
+
 ```sh
 nix run nixpkgs#nixos-rebuild -- switch --flake .#octo \
   --target-host root@2.31.221.121 --build-host root@2.31.221.121

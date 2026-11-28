@@ -1,0 +1,26 @@
+# Who can decrypt the encrypted files in this repo. Any ONE listed key is enough.
+# After changing keys here, run: sops updatekeys <file>
+keys:
+  - &hugo_se age1se1qdn5a38hr947xkq5xtjt4hq02jqnjpwsqwtcxewvy5jv3c0gm89fwwxezdw # Secure Enclave on the Mac (daily use)
+  - &hugo_gpg A40BC90C118E47A08FFEE384CDB76AAF6CFF4486 # GPG key, backup if the Mac is lost
+  - &octo age1j2sa8q7vshc8ls46nhuaulayyczy8rnmcwzacv5q3wqwur6cxenqkqtnqj # octo's SSH host key (ssh-to-age)
+
+creation_rules:
+  # octo's own SSH host key, for reinstalls. Only Hugo can read it; octo already has it.
+  - path_regex: ^secrets/octo-host-key\.yaml$
+    key_groups:
+      - age: [*hugo_se]
+        pgp: [*hugo_gpg]
+
+  # Secrets octo decrypts at boot (sops-nix).
+  - path_regex: ^secrets/.*\.yaml$
+    key_groups:
+      - age: [*hugo_se, *octo]
+        pgp: [*hugo_gpg]
+
+  # Kubernetes Secrets decrypted by Flux. Only data fields are encrypted, so diffs stay readable.
+  - path_regex: ^k8s/.*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    key_groups:
+      - age: [*hugo_se, *octo]
+        pgp: [*hugo_gpg]

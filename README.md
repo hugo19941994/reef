@@ -81,6 +81,28 @@ Open the login URL it prints. Afterwards `ssh root@octo.tail12b39.ts.net` works 
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
 or boot the Hetzner rescue system.
 
+## Secrets
+
+Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo by
+[sops-nix](https://github.com/Mic92/sops-nix) into `/run/secrets/` (never the Nix store).
+`.sops.yaml` lists who can decrypt each file:
+
+| Key | Where | Used for |
+|---|---|---|
+| `age1se1…` | Secure Enclave on the Mac (Touch ID) | Daily editing |
+| GPG `A40BC90C…4486` | GPG keyring, backed up off the Mac | Backup if the Mac is lost |
+| `age1j2sa…` | octo's SSH host key | Decrypting at boot |
+
+```sh
+brew install sops age age-plugin-se
+sops secrets/octo.yaml                  # edit (decrypts, opens $EDITOR, re-encrypts)
+sops updatekeys secrets/*.yaml          # after changing keys in .sops.yaml
+```
+
+octo's age key comes from its host key:
+`ssh root@octo.tail12b39.ts.net cat /etc/ssh/ssh_host_ed25519_key.pub | nix run nixpkgs#ssh-to-age`.
+A reinstall generates a new host key, so its age key in `.sops.yaml` changes too.
+
 ## Tooling
 
 | Command | What it does |

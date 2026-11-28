@@ -48,3 +48,13 @@ scp root@2.31.221.121:/etc/rancher/k3s/k3s.yaml ~/.kube/octo.yaml
 sed -i '' 's/127.0.0.1/2.31.221.121/' ~/.kube/octo.yaml
 KUBECONFIG=~/.kube/octo.yaml kubectl get nodes
 ```
+
+## Tailscale
+
+After the first install, join the tailnet once:
+
+```sh
+ssh root@2.31.221.121 tailscale up
+```
+
+Open the login URL it prints. Afterwards `ssh root@octo` works from any device on the tailnet.

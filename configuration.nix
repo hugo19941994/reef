@@ -16,7 +16,25 @@
     routes = [ { Gateway = "fe80::1"; } ];
   };
 
-  networking.firewall.enable = true;   # only SSH (22) is open by default
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = [
+      80 443   # Traefik ingress (bundled with k3s)
+      6443     # Kubernetes API (for kubectl from your Mac)
+    ];
+    # Let pods reach services on the host (e.g. CoreDNS -> API server).
+    trustedInterfaces = [ "cni0" "flannel.1" ];
+  };
+
+  # Single-node k3s server. Kubeconfig ends up in /etc/rancher/k3s/k3s.yaml
+  services.k3s = {
+    enable = true;
+    role = "server";
+    extraFlags = [
+      "--tls-san=2.31.221.121"
+      "--write-kubeconfig-mode=0600"
+    ];
+  };
 
   services.openssh = {
     enable = true;

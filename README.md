@@ -36,3 +36,11 @@ nix flake update && git commit -am "flake update"   # then deploy as above
 
 `nixos-rebuild switch --rollback` on the server, or pick an older generation
 in the boot menu via the Hetzner web console.
+
+## kubectl from the Mac
+
+```sh
+scp root@2.31.221.121:/etc/rancher/k3s/k3s.yaml ~/.kube/tiny.yaml
+sed -i '' 's/127.0.0.1/2.31.221.121/' ~/.kube/tiny.yaml
+KUBECONFIG=~/.kube/tiny.yaml kubectl get nodes
+```

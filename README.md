@@ -29,8 +29,8 @@ ssh-keygen -R 2.31.221.121   # host key changes after install
 `nixos-rebuild switch` on itself (see `deploy.nix`). Watch it with:
 
 ```sh
-ssh root@octo journalctl -u reef-deploy -f
-ssh root@octo nixos-version --configuration-revision   # commit currently deployed
+ssh root@octo.tail12b39.ts.net journalctl -u reef-deploy -f
+ssh root@octo.tail12b39.ts.net nixos-version --configuration-revision   # commit currently deployed
 ```
 
 A commit that fails to deploy is not retried; push a fix (or `rm /var/lib/reef-deploy/last-rev`).
@@ -40,7 +40,7 @@ Note: a manual deploy from the Mac (below) is only temporary; the next push to `
 
 ```sh
 nix run nixpkgs#nixos-rebuild -- switch --flake .#octo \
-  --target-host root@2.31.221.121 --build-host root@2.31.221.121
+  --target-host root@octo.tail12b39.ts.net --build-host root@octo.tail12b39.ts.net
 ```
 
 ## Update packages
@@ -56,12 +56,12 @@ in the boot menu via the Hetzner web console.
 
 ## kubectl from the Mac
 
-Adds an `octo` context to `~/.kube/config` (server address `octo` = Tailscale MagicDNS;
-use `2.31.221.121` instead if you're not on the tailnet).
+Adds an `octo` context to `~/.kube/config`. The API is only reachable over Tailscale
+(`octo.tail12b39.ts.net`).
 
 ```sh
-scp root@2.31.221.121:/etc/rancher/k3s/k3s.yaml ~/.kube/octo.yaml
-sed -i '' -e 's/127.0.0.1/octo/' -e 's/: default$/: octo/' ~/.kube/octo.yaml
+scp root@octo.tail12b39.ts.net:/etc/rancher/k3s/k3s.yaml ~/.kube/octo.yaml
+sed -i '' -e 's/127.0.0.1/octo.tail12b39.ts.net/' -e 's/: default$/: octo/' ~/.kube/octo.yaml
 chmod 600 ~/.kube/octo.yaml
 KUBECONFIG=~/.kube/config:~/.kube/octo.yaml kubectl config view --flatten > /tmp/kc && mv /tmp/kc ~/.kube/config
 kubectl --context octo get nodes
@@ -72,10 +72,14 @@ kubectl --context octo get nodes
 After the first install, join the tailnet once:
 
 ```sh
-ssh root@2.31.221.121 tailscale up
+ssh root@2.31.221.121 tailscale up   # only on a fresh install, before public SSH is closed
 ```
 
-Open the login URL it prints. Afterwards `ssh root@octo` works from any device on the tailnet.
+Open the login URL it prints. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
+
+**Public SSH and 6443 are closed**: SSH and kubectl only work over Tailscale.
+If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
+or boot the Hetzner rescue system.
 
 ## Tooling
 

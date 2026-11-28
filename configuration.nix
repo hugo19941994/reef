@@ -18,13 +18,13 @@
 
   networking.firewall = {
     enable = true;
+    # SSH (22) and the Kubernetes API (6443) are only reachable over Tailscale.
     allowedTCPPorts = [
       80
       443 # Traefik ingress (bundled with k3s)
-      6443 # Kubernetes API (for kubectl from your Mac)
     ];
     # cni0/flannel.1: let pods reach services on the host (e.g. CoreDNS -> API server).
-    # tailscale0: anything coming over the tailnet is trusted.
+    # tailscale0: anything coming over the tailnet is trusted (SSH, kubectl, ...).
     trustedInterfaces = [
       "cni0"
       "flannel.1"
@@ -44,14 +44,20 @@
     enable = true;
     role = "server";
     extraFlags = [
-      "--tls-san=2.31.221.121"
-      "--tls-san=octo" # kubectl over Tailscale (MagicDNS name)
+      # Names kubectl may use to reach the API over Tailscale.
+      "--tls-san=octo"
+      "--tls-san=octo.tail12b39.ts.net"
+      "--tls-san=100.96.240.72"
       "--write-kubeconfig-mode=0600"
     ];
   };
 
   services.openssh = {
     enable = true;
+    # Don't open port 22 publicly; SSH works over Tailscale (trusted interface).
+    # Emergency access: Hetzner web console -> boot the previous generation,
+    # or Hetzner rescue system.
+    openFirewall = false;
     settings = {
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;

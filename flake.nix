@@ -1,5 +1,5 @@
 {
-  description = "NixOS config for tiny (Hetzner CAX11)";
+  description = "NixOS configs for the reef Hetzner project";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -8,7 +8,7 @@
   };
 
   outputs = { nixpkgs, disko, ... }: {
-    nixosConfigurations.tiny = nixpkgs.lib.nixosSystem {
+    nixosConfigurations.octo = nixpkgs.lib.nixosSystem {
       system = "aarch64-linux";
       modules = [
         disko.nixosModules.disko

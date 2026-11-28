@@ -4,7 +4,7 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = false;
 
-  networking.hostName = "tiny";
+  networking.hostName = "octo";
 
   # IPv4 via DHCP, IPv6 static (Hetzner doesn't hand it out via DHCP/RA).
   # Matched by MAC so the interface name (eth0 vs enp1s0) doesn't matter.

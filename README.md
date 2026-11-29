@@ -17,11 +17,15 @@ curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 
 ## First install (WIPES THE DISK)
 
+Boot the Hetzner rescue system, then:
+
 ```sh
-nix run github:nix-community/nixos-anywhere -- \
-  --flake .#octo --build-on remote --target-host root@2.31.221.121
-ssh-keygen -R 2.31.221.121   # host key changes after install
+ssh-keygen -R 2.31.221.121   # the rescue system has its own host key
+scripts/reinstall.sh         # Touch ID to decrypt octo's host key, then nixos-anywhere
 ```
+
+The script restores octo's SSH host key from `secrets/octo-host-key.yaml`, so the new install
+can decrypt `secrets/octo.yaml` immediately and `ssh root@octo` keeps the same host key.
 
 ## Deploy changes
 
@@ -69,17 +73,41 @@ kubectl --context octo get nodes
 
 ## Tailscale
 
-After the first install, join the tailnet once:
+A fresh install joins the tailnet by itself on first boot (`tailscaled-autoconnect`), using the
+`tailscale-auth-key` in `secrets/octo.yaml`: an OAuth client secret (scope Auth Keys: Write,
+tag `tag:octo`) that doesn't expire. octo is registered as `tag:octo`, pre-approved, with key
+expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
 
-```sh
-ssh root@2.31.221.121 tailscale up   # only on a fresh install, before public SSH is closed
-```
-
-Open the login URL it prints. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
+Before a reinstall, delete the old `octo` machine in the Tailscale admin console, so the new
+one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old
+IP as a TLS SAN, so use the `octo.tail12b39.ts.net` name for kubectl.
 
 **Public SSH and 6443 are closed**: SSH and kubectl only work over Tailscale.
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
 or boot the Hetzner rescue system.
+
+## Secrets
+
+Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo by
+[sops-nix](https://github.com/Mic92/sops-nix) into `/run/secrets/` (never the Nix store).
+`.sops.yaml` lists who can decrypt each file:
+
+| Key | Where | Used for |
+|---|---|---|
+| `age1se1…` | Secure Enclave on the Mac (Touch ID) | Daily editing |
+| GPG `A40BC90C…4486` | GPG keyring, backed up off the Mac | Backup if the Mac is lost |
+| `age1j2sa…` | octo's SSH host key | Decrypting at boot |
+
+```sh
+brew install sops age age-plugin-se
+sops secrets/octo.yaml                  # edit (decrypts, opens $EDITOR, re-encrypts)
+sops updatekeys secrets/*.yaml          # after changing keys in .sops.yaml
+```
+
+octo's age key comes from its host key:
+`ssh root@octo.tail12b39.ts.net cat /etc/ssh/ssh_host_ed25519_key.pub | nix run nixpkgs#ssh-to-age`.
+`secrets/octo-host-key.yaml` holds a backup of that host key, readable only by Hugo's keys;
+`scripts/reinstall.sh` puts it back on a fresh install so the age key never changes.
 
 ## Tooling
 

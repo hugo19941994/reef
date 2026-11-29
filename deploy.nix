@@ -1,8 +1,10 @@
 # Pull-based auto-deploy: every minute, check whether `main` on GitHub moved.
 # If it did, `nixos-rebuild switch` to exactly that commit.
 #
-# The read-only deploy key lives in /var/lib/reef-deploy/id_ed25519 (created by
-# hand once, never in git) and is registered as a deploy key on the GitHub repo.
+# The read-only deploy key (registered as a deploy key on the GitHub repo) is the
+# `reef-deploy-key` secret in secrets/octo.yaml, decrypted by sops-nix to
+# /run/secrets/reef-deploy-key. The old hand-copied /var/lib/reef-deploy/id_ed25519 is
+# still listed as a fallback until the sops copy has been seen working.
 #
 #   journalctl -u reef-deploy -f       # watch deploys
 #   systemctl start reef-deploy        # check right now instead of waiting
@@ -14,11 +16,14 @@ let
   flakeUrl = "git+ssh://git@github.com/hugo19941994/reef.git?ref=main";
 in
 {
+  sops.secrets.reef-deploy-key = { }; # root-only (0400) by default
+
   programs.ssh = {
     knownHosts."github.com".publicKey =
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
     extraConfig = ''
       Host github.com
+        IdentityFile ${config.sops.secrets.reef-deploy-key.path}
         IdentityFile ${stateDir}/id_ed25519
     '';
   };

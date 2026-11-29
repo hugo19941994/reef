@@ -1,4 +1,10 @@
-{ modulesPath, pkgs, ... }: {
+{
+  config,
+  modulesPath,
+  pkgs,
+  ...
+}:
+{
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
 
   boot.loader.systemd-boot.enable = true;
@@ -33,10 +39,20 @@
   };
 
   # Tailscale on the host, so it keeps working even if k3s is broken.
-  # After the first boot, run `tailscale up` once to log in to your tailnet.
+  # On a fresh install it joins the tailnet by itself (tailscaled-autoconnect) using an
+  # OAuth client secret from secrets/octo.yaml. OAuth-registered nodes must be tagged;
+  # tag:octo is declared under tagOwners in the tailnet policy. Once logged in, the
+  # secret isn't used again.
+  sops.secrets.tailscale-auth-key = { };
   services.tailscale = {
     enable = true;
     openFirewall = true; # UDP 41641 for direct (non-relayed) connections
+    authKeyFile = config.sops.secrets.tailscale-auth-key.path;
+    authKeyParameters = {
+      preauthorized = true; # no manual device approval
+      ephemeral = false; # stay in the tailnet while offline/rebooting
+    };
+    extraUpFlags = [ "--advertise-tags=tag:octo" ];
   };
 
   # Single-node k3s server. Kubeconfig ends up in /etc/rancher/k3s/k3s.yaml

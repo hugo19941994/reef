@@ -27,7 +27,7 @@
     # SSH (22) and the Kubernetes API (6443) are only reachable over Tailscale.
     allowedTCPPorts = [
       80
-      443 # Traefik ingress (bundled with k3s)
+      443 # HTTP(S) ingress; served once our own ingress controller is installed
     ];
     # cni0/flannel.1: let pods reach services on the host (e.g. CoreDNS -> API server).
     # tailscale0: anything coming over the tailnet is trusted (SSH, kubectl, ...).
@@ -59,6 +59,12 @@
   services.k3s = {
     enable = true;
     role = "server";
+    # Bundled add-ons we don't want: Traefik will be installed and configured by us
+    # (via Flux), and metrics-server is only needed for `kubectl top` / autoscaling.
+    disable = [
+      "traefik"
+      "metrics-server"
+    ];
     extraFlags = [
       # Names kubectl may use to reach the API over Tailscale.
       "--tls-san=octo"

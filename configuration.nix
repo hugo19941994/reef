@@ -64,6 +64,9 @@
   services.k3s = {
     enable = true;
     role = "server";
+    # Not pinned on purpose: uses nixpkgs' default `pkgs.k3s`, so Kubernetes follows
+    # nixos-unstable and moves to new minor versions with the daily lock updates. A minor
+    # upgrade migrates the datastore and can't be rolled back by booting an older generation.
     extraFlags = [
       # Names kubectl may use to reach the API over Tailscale.
       "--tls-san=octo"

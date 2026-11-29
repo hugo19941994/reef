@@ -17,24 +17,9 @@
     ],
     "automerge": true
   },
-  "customManagers": [
-    {
-      "customType": "regex",
-      "description": "NixOS release channel in flake.nix",
-      "managerFilePatterns": [
-        "/^flake\\.nix$/"
-      ],
-      "matchStrings": [
-        "github:NixOS/nixpkgs/nixos-(?<currentValue>\\d+\\.\\d+)"
-      ],
-      "depNameTemplate": "NixOS/nixpkgs",
-      "datasourceTemplate": "github-tags",
-      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
-    }
-  ],
   "packageRules": [
     {
-      "description": "Built-in nix manager tracks branches and proposes nixos-XX.YY as soon as the beta branch exists. Release upgrades come from the tag-based custom manager below instead; this one only does lock file maintenance.",
+      "description": "flake.nix follows nixos-unstable; nixpkgs only changes via daily lock file maintenance. Never let the nix manager propose switching branches.",
       "matchManagers": [
         "nix"
       ],
@@ -47,20 +32,6 @@
         "patch"
       ],
       "enabled": false
-    },
-    {
-      "matchDepNames": [
-        "NixOS/nixpkgs"
-      ],
-      "matchManagers": [
-        "custom.regex"
-      ],
-      "labels": [
-        "nixos-release"
-      ],
-      "prBodyNotes": [
-        "Major NixOS release upgrade. Read the release notes before merging: https://nixos.org/manual/nixos/stable/release-notes"
-      ]
     }
   ]
 }

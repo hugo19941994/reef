@@ -128,7 +128,7 @@ or force-pushing `main`. Repo admins can bypass it in an emergency.
 **Renovate** (`.github/renovate.json`) opens PRs for:
 - `flake.lock` updates, daily before 6am (Madrid); **automerged** once `check` and `build` pass, then deployed by octo
 - GitHub Actions versions
-- New NixOS releases (`nixos-26.05` → `nixos-26.11`), labelled `nixos-release`. Read the release notes before merging.
+- Nothing else for nixpkgs: octo follows `nixos-unstable`, so lock file maintenance brings everything. That includes k3s, which follows nixpkgs' default version (new Kubernetes minors arrive automatically).
 
 Merged PRs deploy to octo automatically (see above). Kernel updates only take effect after a
 reboot. **Never change `system.stateVersion`.**

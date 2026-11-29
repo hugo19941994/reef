@@ -112,7 +112,7 @@
   environment.systemPackages = with pkgs; [
     vim
     git
-    htop
+    btop
   ];
 
   # Set once at install time. Do not change it when upgrading NixOS.

@@ -73,13 +73,14 @@ kubectl --context octo get nodes
 
 ## Tailscale
 
-After the first install, join the tailnet once:
+A fresh install joins the tailnet by itself on first boot (`tailscaled-autoconnect`), using the
+`tailscale-auth-key` in `secrets/octo.yaml`: an OAuth client secret (scope Auth Keys: Write,
+tag `tag:octo`) that doesn't expire. octo is registered as `tag:octo`, pre-approved, with key
+expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
 
-```sh
-ssh root@2.31.221.121 tailscale up   # only on a fresh install, before public SSH is closed
-```
-
-Open the login URL it prints. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
+Before a reinstall, delete the old `octo` machine in the Tailscale admin console, so the new
+one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old
+IP as a TLS SAN, so use the `octo.tail12b39.ts.net` name for kubectl.
 
 **Public SSH and 6443 are closed**: SSH and kubectl only work over Tailscale.
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,

@@ -3,8 +3,7 @@
 #
 # The read-only deploy key (registered as a deploy key on the GitHub repo) is the
 # `reef-deploy-key` secret in secrets/octo.yaml, decrypted by sops-nix to
-# /run/secrets/reef-deploy-key. The old hand-copied /var/lib/reef-deploy/id_ed25519 is
-# still listed as a fallback until the sops copy has been seen working.
+# /run/secrets/reef-deploy-key.
 #
 #   journalctl -u reef-deploy -f       # watch deploys
 #   systemctl start reef-deploy        # check right now instead of waiting
@@ -24,9 +23,12 @@ in
     extraConfig = ''
       Host github.com
         IdentityFile ${config.sops.secrets.reef-deploy-key.path}
-        IdentityFile ${stateDir}/id_ed25519
     '';
   };
+
+  # Delete the old hand-copied deploy key (replaced by the sops secret above).
+  # Can be dropped once octo has applied it.
+  systemd.tmpfiles.rules = [ "r ${stateDir}/id_ed25519" ];
 
   systemd.services.reef-deploy = {
     description = "Deploy the latest commit on reef's main branch";

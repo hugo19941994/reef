@@ -26,10 +26,6 @@ in
     '';
   };
 
-  # Delete the old hand-copied deploy key (replaced by the sops secret above).
-  # Can be dropped once octo has applied it.
-  systemd.tmpfiles.rules = [ "r ${stateDir}/id_ed25519" ];
-
   systemd.services.reef-deploy = {
     description = "Deploy the latest commit on reef's main branch";
     # This unit runs nixos-rebuild itself: never restart or stop it mid-switch.

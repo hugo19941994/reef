@@ -110,10 +110,17 @@
   };
 
   environment.systemPackages = with pkgs; [
-    vim
     git
     btop
   ];
+
+  # Neovim as the editor; `vi` and `vim` still work as aliases.
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true; # sets $EDITOR
+    viAlias = true;
+    vimAlias = true;
+  };
 
   # Set once at install time. Do not change it when upgrading NixOS.
   system.stateVersion = "26.05";

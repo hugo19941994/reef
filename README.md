@@ -118,7 +118,9 @@ octo's age key comes from its host key:
 | `nix run nixpkgs#statix -- check .` | Lint for anti-patterns (config in `statix.toml`) |
 | `nix run nixpkgs#deadnix -- --fail .` | Find unused code |
 
-CI (`.github/workflows/check.yml`) runs all four on every push and PR.
+CI (`.github/workflows/check.yml`) runs all four on every push and PR, plus a `build` job that
+builds octo's full system natively on an ARM runner (octo is aarch64). A red `build` means
+octo would fail to deploy that commit.
 
 **Renovate** (`.github/renovate.json`) opens PRs for:
 - `flake.lock` updates, weekly on Monday mornings

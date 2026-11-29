@@ -32,7 +32,7 @@
     # SSH (22) and the Kubernetes API (6443) are only reachable over Tailscale.
     allowedTCPPorts = [
       80
-      443 # Traefik ingress (bundled with k3s)
+      443 # HTTP(S) ingress; served once our own ingress controller is installed
     ];
     # cni0/flannel.1: let pods reach services on the host (e.g. CoreDNS -> API server).
     # tailscale0: anything coming over the tailnet is trusted (SSH, kubectl, ...).
@@ -71,6 +71,8 @@
       "--tls-san=100.96.240.72"
       "--write-kubeconfig-mode=0600"
     ];
+    # We'll run our own Traefik (via Flux) instead of the k3s-bundled one.
+    disable = [ "traefik" ];
   };
 
   services.openssh = {

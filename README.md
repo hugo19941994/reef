@@ -17,11 +17,15 @@ curl -fsSL https://install.determinate.systems/nix | sh -s -- install
 
 ## First install (WIPES THE DISK)
 
+Boot the Hetzner rescue system, then:
+
 ```sh
-nix run github:nix-community/nixos-anywhere -- \
-  --flake .#octo --build-on remote --target-host root@2.31.221.121
-ssh-keygen -R 2.31.221.121   # host key changes after install
+ssh-keygen -R 2.31.221.121   # the rescue system has its own host key
+scripts/reinstall.sh         # Touch ID to decrypt octo's host key, then nixos-anywhere
 ```
+
+The script restores octo's SSH host key from `secrets/octo-host-key.yaml`, so the new install
+can decrypt `secrets/octo.yaml` immediately and `ssh root@octo` keeps the same host key.
 
 ## Deploy changes
 
@@ -101,7 +105,8 @@ sops updatekeys secrets/*.yaml          # after changing keys in .sops.yaml
 
 octo's age key comes from its host key:
 `ssh root@octo.tail12b39.ts.net cat /etc/ssh/ssh_host_ed25519_key.pub | nix run nixpkgs#ssh-to-age`.
-A reinstall generates a new host key, so its age key in `.sops.yaml` changes too.
+`secrets/octo-host-key.yaml` holds a backup of that host key, readable only by Hugo's keys;
+`scripts/reinstall.sh` puts it back on a fresh install so the age key never changes.
 
 ## Tooling
 

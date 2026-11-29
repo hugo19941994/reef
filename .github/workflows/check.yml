@@ -28,22 +28,14 @@ jobs:
         run: nix run nixpkgs#deadnix -- --fail .
 
   # Build octo's full system, as reef-deploy would. Catches what evaluation alone misses
-  # (packages that fail to build, broken updates in flake.lock), so Renovate can automerge
-  # lock file updates only when this passes. octo is aarch64; free ARM runners are only for
-  # public repos, so this runs on x86 with QEMU. Nearly everything comes prebuilt from
-  # cache.nixos.org; only octo's own small derivations are built (emulated).
+  # (packages that fail to build, broken updates in flake.lock), so lock file updates are
+  # only merged when this passes. Runs natively on an ARM runner, like octo (aarch64).
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-        with:
-          platforms: arm64
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
-        with:
-          extra-conf: |
-            extra-platforms = aarch64-linux
 
       - name: Build octo's system
         run: nix build .#nixosConfigurations.octo.config.system.build.toplevel --print-build-logs

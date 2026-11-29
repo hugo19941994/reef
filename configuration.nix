@@ -10,6 +10,11 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = false;
 
+  # Newest mainline kernel instead of the LTS default. nixpkgs moves this to each new
+  # kernel release, so daily lock updates can bring a new major version; it takes effect
+  # on the next reboot.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   networking.hostName = "octo";
 
   # IPv4 via DHCP, IPv6 static (Hetzner doesn't hand it out via DHCP/RA).

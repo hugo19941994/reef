@@ -122,9 +122,13 @@ CI (`.github/workflows/check.yml`) runs all four on every push and PR, plus a `b
 builds octo's full system natively on an ARM runner (octo is aarch64). A red `build` means
 octo would fail to deploy that commit.
 
+A ruleset on `main` requires `check` and `build` to pass before merging, and blocks deleting
+or force-pushing `main`. Repo admins can bypass it in an emergency.
+
 **Renovate** (`.github/renovate.json`) opens PRs for:
-- `flake.lock` updates, weekly on Monday mornings
+- `flake.lock` updates, daily before 6am (Madrid); **automerged** once `check` and `build` pass, then deployed by octo
 - GitHub Actions versions
 - New NixOS releases (`nixos-26.05` → `nixos-26.11`), labelled `nixos-release`. Read the release notes before merging.
 
-After merging any of these, `git pull` and deploy (see above). **Never change `system.stateVersion`.**
+Merged PRs deploy to octo automatically (see above). Kernel updates only take effect after a
+reboot. **Never change `system.stateVersion`.**

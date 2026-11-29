@@ -5,14 +5,17 @@
     "helpers:pinGitHubActionDigests"
   ],
   "dependencyDashboard": false,
+  "timezone": "Europe/Madrid",
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
+    "description": "Daily flake.lock updates for security fixes. Automerged by GitHub once the required checks (check, build) pass; octo then deploys them via reef-deploy.",
     "enabled": true,
     "schedule": [
-      "before 6am on monday"
-    ]
+      "before 6am"
+    ],
+    "automerge": true
   },
   "customManagers": [
     {

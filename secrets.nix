@@ -8,5 +8,8 @@
   sops = {
     defaultSopsFile = ./secrets/octo.yaml;
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+    # Don't also import the RSA host key as a GPG key (sops-nix's default); nothing is
+    # encrypted for it.
+    gnupg.sshKeyPaths = [ ];
   };
 }

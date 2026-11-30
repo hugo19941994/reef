@@ -96,7 +96,8 @@ Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo 
 |---|---|---|
 | `age1se1…` | Secure Enclave on the Mac (Touch ID) | Daily editing |
 | GPG `A40BC90C…4486` | GPG keyring, backed up off the Mac | Backup if the Mac is lost |
-| `age1j2sa…` | octo's SSH host key | Decrypting at boot |
+| `age1j2sa…` | octo's SSH host key | Decrypting `secrets/*.yaml` at boot |
+| `age1gv6q…` | Flux, in the cluster (`sops-age` Secret) | Decrypting `k8s/**/*.sops.yaml` |
 
 ```sh
 brew install sops age age-plugin-se
@@ -108,6 +109,27 @@ octo's age key comes from its host key:
 `ssh root@octo.tail12b39.ts.net cat /etc/ssh/ssh_host_ed25519_key.pub | nix run nixpkgs#ssh-to-age`.
 `secrets/octo-host-key.yaml` holds a backup of that host key, readable only by Hugo's keys;
 `scripts/reinstall.sh` puts it back on a fresh install so the age key never changes.
+
+## Kubernetes (Flux)
+
+Everything inside k3s is managed by [Flux](https://fluxcd.io) from `k8s/clusters/octo/`:
+commit there, and Flux applies it within ~1 minute (and deletes what you remove).
+
+- **Bootstrap** (`flux.nix`): k3s auto-deploys Flux's own manifests
+  (`k8s/clusters/octo/flux-system/`), and `flux-sops-age` gives Flux its age key from
+  `secrets/flux.yaml`. A fresh install needs no manual steps.
+- **Secrets**: name them `*.sops.yaml` under `k8s/` and encrypt with `sops -e -i <file>`;
+  only `data`/`stringData` get encrypted. Flux decrypts them with its own key, so the cluster
+  never holds octo's host key.
+- **Upgrades**: Renovate regenerates `gotk-components.yaml` for new Flux releases; automerged
+  once CI passes.
+- Controllers: source, kustomize, helm. Add `notification-controller` to the `--components`
+  list (regenerate with `flux install --export`) for alerts or commit statuses.
+
+```sh
+kubectl --context octo -n flux-system get gitrepository,kustomization
+kubectl --context octo -n flux-system logs deploy/kustomize-controller
+```
 
 ## Tooling
 

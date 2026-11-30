@@ -3,8 +3,9 @@ kind: Deployment
 metadata:
   name: cloudflared
 spec:
-  # Two connectors: the tunnel stays up while one restarts (updates, config changes).
-  replicas: 2
+  # One connector: sites are briefly offline while it restarts (updates, config changes).
+  # Raise to 2 for zero-downtime restarts.
+  replicas: 1
   selector:
     matchLabels:
       app: cloudflared

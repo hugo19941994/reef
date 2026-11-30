@@ -131,20 +131,21 @@ kubectl --context octo -n flux-system get gitrepository,kustomization
 kubectl --context octo -n flux-system logs deploy/kustomize-controller
 ```
 
-Layout: `k8s/clusters/octo/` holds Flux's own config plus one Flux `Kustomization` per area
-(`infrastructure.yaml` → `k8s/infrastructure/`). Renovate bumps container images in
-`k8s/infrastructure/` and `k8s/apps/`.
+Layout: `k8s/clusters/octo/` holds Flux's own config (`flux-system/`) and `apps.yaml`, which
+applies `k8s/apps/`: one folder per app (cloudflared, the blog, …), listed in
+`k8s/apps/kustomization.yaml`. Apps are a separate Flux sync, so a broken app can't block
+Flux's own updates. Renovate bumps container images in `k8s/apps/`.
 
 ### Public traffic: Cloudflare Tunnel
 
 Public HTTP(S) reaches the cluster only through the Cloudflare Tunnel `octo`
-(`k8s/infrastructure/cloudflared/`): cloudflared connects *out* to Cloudflare, so nothing
+(`k8s/apps/cloudflared/`): cloudflared connects *out* to Cloudflare, so nothing
 listens on public ports. Cloudflare terminates TLS for `*.hugofs.com`.
 
 To publish a hostname:
 1. `cloudflared tunnel route dns octo <name>.hugofs.com` on the Mac (creates the CNAME; needs
    `~/.cloudflared/cert.pem` from `cloudflared tunnel login`, which never goes in the repo)
-2. add an `ingress` rule in `k8s/infrastructure/cloudflared/config.yaml` above the 404 rule,
+2. add an `ingress` rule in `k8s/apps/cloudflared/config.yaml` above the 404 rule,
    e.g. `service: http://blog.blog.svc:80`
 
 `hello.hugofs.com` serves cloudflared's built-in test page.

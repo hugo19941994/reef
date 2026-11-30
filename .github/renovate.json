@@ -46,7 +46,7 @@
   ],
   "kubernetes": {
     "managerFilePatterns": [
-      "/^k8s/(infrastructure|apps)/.+\\.yaml$/"
+      "/^k8s/apps/.+\\.yaml$/"
     ]
   }
 }

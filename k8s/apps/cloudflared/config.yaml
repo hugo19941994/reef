@@ -14,7 +14,4 @@ ingress:
     service: http://hugofs-backend.hugofs.svc:80
   - hostname: hugofs.com
     service: http://hugofs-frontend.hugofs.svc:80
-  # Test page built into cloudflared, to check the tunnel end to end.
-  - hostname: hello.hugofs.com
-    service: hello_world
   - service: http_status:404

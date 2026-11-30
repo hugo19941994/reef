@@ -82,7 +82,8 @@ Before a reinstall, delete the old `octo` machine in the Tailscale admin console
 one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old
 IP as a TLS SAN, so use the `octo.tail12b39.ts.net` name for kubectl.
 
-**Public SSH and 6443 are closed**: SSH and kubectl only work over Tailscale.
+**No public TCP ports**: SSH and kubectl only work over Tailscale, and web traffic comes in
+through the Cloudflare Tunnel. The only open public port is UDP 41641 (Tailscale).
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
 or boot the Hetzner rescue system.
 

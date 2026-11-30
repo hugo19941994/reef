@@ -35,6 +35,7 @@
           ./secrets.nix
           ./configuration.nix
           ./deploy.nix
+          ./auto-reboot.nix
           # Lets `nixos-version --configuration-revision` show the deployed git commit.
           { system.configurationRevision = self.rev or self.dirtyRev or null; }
         ];

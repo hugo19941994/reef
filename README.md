@@ -130,5 +130,6 @@ or force-pushing `main`. Repo admins can bypass it in an emergency.
 - GitHub Actions versions
 - Nothing else for nixpkgs: octo follows `nixos-unstable`, so lock file maintenance brings everything. That includes k3s, which follows nixpkgs' default version (new Kubernetes minors arrive automatically).
 
-Merged PRs deploy to octo automatically (see above). Kernel updates only take effect after a
-reboot. **Never change `system.stateVersion`.**
+Merged PRs deploy to octo automatically (see above). A new kernel takes effect after a reboot:
+`auto-reboot.nix` reboots octo at 06:30 (Madrid) when the deployed kernel differs from the running
+one (`journalctl -u reboot-if-needed`). **Never change `system.stateVersion`.**

@@ -87,6 +87,22 @@ through the Cloudflare Tunnel. The only open public port is UDP 41641 (Tailscale
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
 or boot the Hetzner rescue system.
 
+### Storage Box via Tailscale
+
+The Hetzner Storage Box `u341051.your-storagebox.de` (same location) has external
+reachability off: it only accepts logins from Hetzner's network. octo forwards ports 23
+(SFTP/rsync/borg) and 445 (SMB) to it, on its **Tailscale interface only**
+(`storagebox.nix`, systemd sockets bound to `tailscale0`). The box is resolved by hostname on
+every connection, since its IPs aren't static.
+
+```sh
+sftp -P 23 u341051@octo.tail12b39.ts.net     # first time: accept the box's host key
+open smb://u341051@octo.tail12b39.ts.net/backup
+```
+
+Optional alias: a DNS-only `A` record (e.g. `storage.hugofs.com`) → octo's Tailscale IP
+`100.96.240.72`.
+
 ## Secrets
 
 Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo by

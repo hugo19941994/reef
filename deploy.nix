@@ -1,9 +1,8 @@
 # Pull-based auto-deploy: every minute, check whether `main` on GitHub moved.
 # If it did, `nixos-rebuild switch` to exactly that commit.
 #
-# The read-only deploy key (registered as a deploy key on the GitHub repo) is the
-# `reef-deploy-key` secret in secrets/octo.yaml, decrypted by sops-nix to
-# /run/secrets/reef-deploy-key.
+# The repo is public, so it's read over HTTPS without credentials. (If it ever goes
+# private again, this needs a read-only deploy key.)
 #
 #   journalctl -u reef-deploy -f       # watch deploys
 #   systemctl start reef-deploy        # check right now instead of waiting
@@ -11,21 +10,10 @@
 { config, pkgs, ... }:
 let
   stateDir = "/var/lib/reef-deploy";
-  repo = "git@github.com:hugo19941994/reef.git";
-  flakeUrl = "git+ssh://git@github.com/hugo19941994/reef.git?ref=main";
+  repo = "https://github.com/hugo19941994/reef.git";
+  flakeUrl = "git+${repo}?ref=main";
 in
 {
-  sops.secrets.reef-deploy-key = { }; # root-only (0400) by default
-
-  programs.ssh = {
-    knownHosts."github.com".publicKey =
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
-    extraConfig = ''
-      Host github.com
-        IdentityFile ${config.sops.secrets.reef-deploy-key.path}
-    '';
-  };
-
   systemd.services.reef-deploy = {
     description = "Deploy the latest commit on reef's main branch";
     # This unit runs nixos-rebuild itself: never restart or stop it mid-switch.
@@ -40,7 +28,6 @@ in
       config.nix.package
       config.system.build.nixos-rebuild
       pkgs.git
-      pkgs.openssh
       pkgs.coreutils
     ];
     script = ''

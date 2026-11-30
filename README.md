@@ -150,6 +150,17 @@ To publish a hostname:
 
 `hello.hugofs.com` serves cloudflared's built-in test page.
 
+### Apps
+
+| App | Folder | Public URL |
+|---|---|---|
+| Blog (frontend + `/api/` backend; source: [hugofs](https://github.com/hugo19941994/hugofs)) | `k8s/apps/hugofs/` | https://hugofs.com |
+| Cloudflare Tunnel | `k8s/apps/cloudflared/` | – |
+
+The blog images are pinned as `latest@sha256:…`; Renovate proposes a digest bump when a new
+`latest` is pushed. They run as the image's `node` user (uid 1000) with a read-only root
+filesystem.
+
 ## Tooling
 
 | Command | What it does |

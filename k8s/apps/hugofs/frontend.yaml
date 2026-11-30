@@ -1,0 +1,79 @@
+# Angular SSR server (Node). The image runs as root by default; it works fine as the
+# image's "node" user (uid 1000) with a read-only root filesystem.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hugofs-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hugofs-frontend
+  template:
+    metadata:
+      labels:
+        app: hugofs-frontend
+    spec:
+      automountServiceAccountToken: false
+      # node runs as PID 1 and doesn't handle SIGTERM, so it would always wait out the
+      # grace period. It's stateless: don't wait 30 s on every restart.
+      terminationGracePeriodSeconds: 5
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: frontend
+          image: hugo19941994/hugofs-frontend:latest@sha256:95d67e2bd29e26c11e13fabab4da04b12c608066ba4715dd0d10824af7063b3c
+          # Start node directly instead of `npm run start` (no extra npm/sh processes).
+          command: ["node", "dist/hugofs/server/main.js"]
+          env:
+            - name: HOME
+              value: /tmp
+          ports:
+            - name: http
+              containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hugofs-frontend
+spec:
+  selector:
+    app: hugofs-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,10 @@
+# The blog at https://hugofs.com (source: github.com/hugo19941994/hugofs).
+# Two stateless containers; cloudflared routes /api/ to the backend, the rest to the
+# frontend (see k8s/apps/cloudflared/config.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hugofs
+resources:
+  - namespace.yaml
+  - frontend.yaml
+  - backend.yaml

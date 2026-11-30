@@ -1,4 +1,6 @@
-# reef
+<p align="center">
+  <img src=".github/logo.svg" alt="reef" width="420">
+</p>
 
 NixOS configurations for the `reef` Hetzner Cloud project, deployed from a Mac.
 

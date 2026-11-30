@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 128" width="420" height="128" role="img" aria-labelledby="title desc">
+  <title id="title">reef</title>
+  <desc id="desc">An octopus floating above a wave, next to the word reef.</desc>
+  <!-- Mid-tone colours only, so it reads on GitHub's light and dark themes. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Bubbles -->
+    <circle cx="101" cy="30" r="4" stroke="#2aa3b8" stroke-width="2.5"/>
+    <circle cx="110" cy="17" r="2.6" stroke="#2aa3b8" stroke-width="2"/>
+    <circle cx="98" cy="10" r="1.6" stroke="#2aa3b8" stroke-width="1.6"/>
+    <!-- Tentacles -->
+    <g stroke="#ff6f61" stroke-width="9">
+      <path d="M40 66 C32 79 23 86 26 96 C29 104 39 103 37 95"/>
+      <path d="M50 72 C49 84 46 93 48 101 C50 107 57 106 55 99"/>
+      <path d="M74 72 C75 84 78 93 76 101 C74 107 67 106 69 99"/>
+      <path d="M84 66 C92 79 101 86 98 96 C95 104 85 103 87 95"/>
+    </g>
+    <!-- Wave -->
+    <path d="M4 117 Q16 109 28 117 T52 117 T76 117 T100 117 T124 117" stroke="#2aa3b8" stroke-width="5"/>
+  </g>
+  <!-- Head -->
+  <ellipse cx="62" cy="47" rx="31" ry="29" fill="#ff6f61"/>
+  <ellipse cx="51" cy="33" rx="9" ry="5" fill="#ffffff" opacity="0.28" transform="rotate(-24 51 33)"/>
+  <!-- Eyes -->
+  <circle cx="51" cy="48" r="7.5" fill="#ffffff"/>
+  <circle cx="73" cy="48" r="7.5" fill="#ffffff"/>
+  <circle cx="52.5" cy="49.5" r="3.4" fill="#1f2937"/>
+  <circle cx="74.5" cy="49.5" r="3.4" fill="#1f2937"/>
+  <!-- Wordmark -->
+  <text x="148" y="78" font-family="ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="68" font-weight="800" letter-spacing="1" fill="#2aa3b8">reef</text>
+  <text x="151" y="106" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="15" fill="#8b949e">NixOS · k3s · Flux · GitOps</text>
+</svg>

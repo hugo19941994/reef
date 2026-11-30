@@ -1,0 +1,18 @@
+# Cloudflare Tunnel "octo": the only way public HTTP(S) traffic reaches the cluster.
+# cloudflared makes outbound connections to Cloudflare; nothing listens on public ports.
+#
+# Add a public hostname:
+#   1. cloudflared tunnel route dns octo <host>.hugofs.com   (on the Mac, creates the CNAME)
+#   2. add an ingress rule in config.yaml, above the final 404 rule
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: cloudflared
+resources:
+  - namespace.yaml
+  - credentials.sops.yaml
+  - deployment.yaml
+# Generated with a content hash in its name, so editing config.yaml rolls the pods.
+configMapGenerator:
+  - name: cloudflared-config
+    files:
+      - config.yaml

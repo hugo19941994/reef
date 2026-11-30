@@ -3,7 +3,8 @@
 # /run/secrets/ (RAM only), never into the world-readable Nix store.
 #
 # Edit on the Mac:  sops secrets/octo.yaml
-# Each secret is declared next to the module that uses it (e.g. deploy.nix).
+# Each secret is declared next to the module that uses it (e.g. tailscale-auth-key in
+# configuration.nix).
 {
   sops = {
     defaultSopsFile = ./secrets/octo.yaml;

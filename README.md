@@ -122,6 +122,8 @@ commit there, and Flux applies it within ~1 minute (and deletes what you remove)
 - **Secrets**: name them `*.sops.yaml` under `k8s/` and encrypt with `sops -e -i <file>`;
   only `data`/`stringData` get encrypted. Flux decrypts them with its own key, so the cluster
   never holds octo's host key.
+  In the cluster, k3s encrypts Secrets at rest (`--secrets-encryption`; check with
+  `k3s secrets-encrypt status` on octo).
 - **Upgrades**: Renovate regenerates `gotk-components.yaml` for new Flux releases; automerged
   once CI passes.
 - Controllers: source, kustomize, helm. Add `notification-controller` to the `--components`

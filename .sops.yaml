@@ -4,6 +4,7 @@ keys:
   - &hugo_se age1se1qdn5a38hr947xkq5xtjt4hq02jqnjpwsqwtcxewvy5jv3c0gm89fwwxezdw # Secure Enclave on the Mac (daily use)
   - &hugo_gpg A40BC90C118E47A08FFEE384CDB76AAF6CFF4486 # GPG key, backup if the Mac is lost
   - &octo age1j2sa8q7vshc8ls46nhuaulayyczy8rnmcwzacv5q3wqwur6cxenqkqtnqj # octo's SSH host key (ssh-to-age)
+  - &flux age1gv6qnu6vd35w34ssty5ultke5jwz4t8wa3amhd55yw6ys09r4fcqtyvdgx # Flux, in the cluster (private key in secrets/flux.yaml)
 
 creation_rules:
   # octo's own SSH host key, for reinstalls. Only Hugo can read it; octo already has it.
@@ -18,9 +19,11 @@ creation_rules:
       - age: [*hugo_se, *octo]
         pgp: [*hugo_gpg]
 
-  # Kubernetes Secrets decrypted by Flux. Only data fields are encrypted, so diffs stay readable.
+  # Kubernetes Secrets decrypted by Flux with its own key, not octo's host key: a leak
+  # from the cluster can't read the host's secrets. Only data fields are encrypted, so
+  # diffs stay readable.
   - path_regex: ^k8s/.*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
     key_groups:
-      - age: [*hugo_se, *octo]
+      - age: [*hugo_se, *flux]
         pgp: [*hugo_gpg]

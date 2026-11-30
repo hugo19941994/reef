@@ -25,8 +25,13 @@ in
     name: port:
     lib.nameValuePair "storagebox-${name}" {
       description = "Storage Box ${name} proxy (port ${toString port}, tailnet only)";
-      # Start once Tailscale's interface exists; stop if it goes away.
-      wantedBy = [ tailscaleDevice ];
+      # Start once Tailscale's interface exists; stop if it goes away. The device wants it
+      # (started when tailscale0 appears, e.g. at boot or after a tailscaled restart);
+      # multi-user.target wants it too, so a deploy starts it when tailscale0 already exists.
+      wantedBy = [
+        tailscaleDevice
+        "multi-user.target"
+      ];
       bindsTo = [ tailscaleDevice ];
       after = [ tailscaleDevice ];
       socketConfig = {

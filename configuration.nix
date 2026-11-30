@@ -74,8 +74,15 @@
       "--tls-san=100.96.240.72"
       "--write-kubeconfig-mode=0600"
     ];
-    # We'll run our own Traefik (via Flux) instead of the k3s-bundled one.
-    disable = [ "traefik" ];
+    # Bundled add-ons we don't use:
+    # - traefik: public traffic comes in through cloudflared (Flux); our own ingress
+    #   controller, if any, is managed by Flux too.
+    # - servicelb: binds LoadBalancer Services to host ports. Nothing should listen on
+    #   public ports; cloudflared makes outbound connections only.
+    disable = [
+      "traefik"
+      "servicelb"
+    ];
   };
 
   services.openssh = {

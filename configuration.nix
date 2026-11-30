@@ -29,11 +29,10 @@
 
   networking.firewall = {
     enable = true;
-    # SSH (22) and the Kubernetes API (6443) are only reachable over Tailscale.
-    allowedTCPPorts = [
-      80
-      443 # HTTP(S) ingress; served once our own ingress controller is installed
-    ];
+    # No public TCP ports. SSH (22) and the Kubernetes API (6443) are only reachable over
+    # Tailscale; public web traffic arrives through the Cloudflare Tunnel (cloudflared
+    # connects out). The only public port is Tailscale's UDP 41641 (openFirewall below).
+    allowedTCPPorts = [ ];
     # cni0/flannel.1: let pods reach services on the host (e.g. CoreDNS -> API server).
     # tailscale0: anything coming over the tailnet is trusted (SSH, kubectl, ...).
     trustedInterfaces = [

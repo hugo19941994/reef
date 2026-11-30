@@ -57,6 +57,14 @@
       ephemeral = false; # stay in the tailnet while offline/rebooting
     };
     extraUpFlags = [ "--advertise-tags=tag:octo" ];
+
+    # Subnet router for the Hetzner Storage Box u341051.your-storagebox.de (Falkenstein).
+    # Its "external reachability" is off, so it only accepts logins from Hetzner's network;
+    # tailnet devices reach it through octo (Tailscale SNATs to octo's address).
+    # Needs: route approved for tag:octo (autoApprovers in the tailnet policy), and
+    # "Use Tailscale subnets" on the clients. If the box's IPs ever change, update these.
+    useRoutingFeatures = "server"; # enables IPv4/IPv6 forwarding
+    extraSetFlags = [ "--advertise-routes=91.98.246.133/32,2a01:4f8:bacc:2:200::f05/128" ];
   };
 
   # Single-node k3s server. Kubeconfig ends up in /etc/rancher/k3s/k3s.yaml

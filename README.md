@@ -87,6 +87,19 @@ through the Cloudflare Tunnel. The only open public port is UDP 41641 (Tailscale
 If Tailscale is broken: Hetzner web console -> pick the previous generation in the boot menu,
 or boot the Hetzner rescue system.
 
+### Storage Box via Tailscale
+
+octo is a Tailscale **subnet router** for the Hetzner Storage Box `u341051.your-storagebox.de`
+(`91.98.246.133`, `2a01:4f8:bacc:2:200::f05`, same location). The box's external reachability
+is off, so it only accepts logins from Hetzner's network; tailnet devices reach it through octo:
+
+```sh
+sftp -P 23 u341051@u341051.your-storagebox.de     # or the Cloudflare DNS-only alias
+```
+
+Requires the route approved for `tag:octo` (`autoApprovers` in the tailnet policy) and
+"Use Tailscale subnets" (`tailscale set --accept-routes`) on the client.
+
 ## Secrets
 
 Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo by

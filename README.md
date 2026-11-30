@@ -148,8 +148,6 @@ To publish a hostname:
 2. add an `ingress` rule in `k8s/apps/cloudflared/config.yaml` above the 404 rule,
    e.g. `service: http://blog.blog.svc:80`
 
-`hello.hugofs.com` serves cloudflared's built-in test page.
-
 ### Apps
 
 | App | Folder | Public URL |

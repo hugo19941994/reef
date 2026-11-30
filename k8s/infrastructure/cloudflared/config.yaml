@@ -1,0 +1,14 @@
+# Tunnel "octo". The tunnel ID isn't secret (it's in the DNS CNAME targets); the
+# credentials are, and live in credentials.sops.yaml.
+tunnel: ae219d83-312b-4661-884a-3b23bfe6f372
+credentials-file: /etc/cloudflared/creds/credentials.json
+metrics: 0.0.0.0:2000
+no-autoupdate: true
+
+# First matching rule wins. Each hostname also needs a DNS route:
+#   cloudflared tunnel route dns octo <hostname>
+ingress:
+  # Test page built into cloudflared, to check the tunnel end to end.
+  - hostname: hello.hugofs.com
+    service: hello_world
+  - service: http_status:404

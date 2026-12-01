@@ -177,7 +177,7 @@ To publish a hostname:
 | Cloudflare Tunnel | `k8s/apps/cloudflared/` | – |
 
 The blog image (`ghcr.io/hugo19941994/hugofs`) is pinned as `latest@sha256:…`. hugofs's CD pushes
-a new `latest` on every push to its `master`; Renovate opens a digest bump, which is
+a new `latest` on every push to its `main`; Renovate opens a digest bump, which is
 **automerged** once `check` and `build` pass, and Flux rolls it out. It runs as the image's
 nginx user (uid 101) with a read-only root filesystem.
 

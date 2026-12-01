@@ -173,12 +173,13 @@ To publish a hostname:
 
 | App | Folder | Public URL |
 |---|---|---|
-| Blog (frontend + `/api/` backend; source: [hugofs](https://github.com/hugo19941994/hugofs)) | `k8s/apps/hugofs/` | https://hugofs.com |
+| Blog (static site on nginx; source: [hugofs](https://github.com/hugo19941994/hugofs)) | `k8s/apps/hugofs/` | https://hugofs.com |
 | Cloudflare Tunnel | `k8s/apps/cloudflared/` | – |
 
-The blog images are pinned as `latest@sha256:…`; Renovate proposes a digest bump when a new
-`latest` is pushed. They run as the image's `node` user (uid 1000) with a read-only root
-filesystem.
+The blog image (`ghcr.io/hugo19941994/hugofs`) is pinned as `latest@sha256:…`. hugofs's CD pushes
+a new `latest` on every push to its `master`; Renovate opens a digest bump, which is
+**automerged** once `check` and `build` pass, and Flux rolls it out. It runs as the image's
+nginx user (uid 101) with a read-only root filesystem.
 
 ## Tooling
 
@@ -199,6 +200,7 @@ or force-pushing `main`. Repo admins can bypass it in an emergency.
 **Renovate** (`.github/renovate.json`) opens PRs for:
 - `flake.lock` updates, daily before 6am (Madrid); **automerged** once `check` and `build` pass, then deployed by octo
 - GitHub Actions versions
+- The blog image digest (`k8s/apps/hugofs/`); **automerged** once `check` and `build` pass, then deployed by Flux
 - Nothing else for nixpkgs: octo follows `nixos-unstable`, so lock file maintenance brings everything. That includes k3s, which follows nixpkgs' default version (new Kubernetes minors arrive automatically).
 
 Merged PRs deploy to octo automatically (see above). A new kernel takes effect after a reboot:

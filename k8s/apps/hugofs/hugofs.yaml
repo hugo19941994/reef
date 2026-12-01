@@ -1,40 +1,34 @@
-# Angular SSR server (Node). The image runs as root by default; it works fine as the
-# image's "node" user (uid 1000) with a read-only root filesystem.
+# Static Astro site served by nginx (nginxinc/nginx-unprivileged), built and pushed to
+# ghcr.io by hugofs's CD. Runs as the image's nginx user (uid 101) with a read-only root
+# filesystem; nginx only writes its pid and temp files to /tmp.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: hugofs-frontend
+  name: hugofs
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: hugofs-frontend
+      app: hugofs
   template:
     metadata:
       labels:
-        app: hugofs-frontend
+        app: hugofs
     spec:
       automountServiceAccountToken: false
-      # node runs as PID 1 and doesn't handle SIGTERM, so it would always wait out the
-      # grace period. It's stateless: don't wait 30 s on every restart.
-      terminationGracePeriodSeconds: 5
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        runAsUser: 101
+        runAsGroup: 101
         seccompProfile:
           type: RuntimeDefault
       containers:
-        - name: frontend
-          image: hugo19941994/hugofs-frontend:latest@sha256:95d67e2bd29e26c11e13fabab4da04b12c608066ba4715dd0d10824af7063b3c
-          # Start node directly instead of `npm run start` (no extra npm/sh processes).
-          command: ["node", "dist/hugofs/server/main.js"]
-          env:
-            - name: HOME
-              value: /tmp
+        - name: hugofs
+          # TODO before merging: pin the digest of the first image pushed by hugofs CD
+          image: ghcr.io/hugo19941994/hugofs:latest
           ports:
             - name: http
-              containerPort: 4000
+              containerPort: 8080
           readinessProbe:
             httpGet:
               path: /
@@ -44,15 +38,15 @@ spec:
             httpGet:
               path: /
               port: http
-            initialDelaySeconds: 15
+            initialDelaySeconds: 5
             periodSeconds: 20
             failureThreshold: 3
           resources:
             requests:
               cpu: 10m
-              memory: 64Mi
+              memory: 16Mi
             limits:
-              memory: 256Mi
+              memory: 64Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -69,10 +63,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: hugofs-frontend
+  name: hugofs
 spec:
   selector:
-    app: hugofs-frontend
+    app: hugofs
   ports:
     - name: http
       port: 80

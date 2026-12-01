@@ -24,8 +24,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hugofs
-          # TODO before merging: pin the digest of the first image pushed by hugofs CD
-          image: ghcr.io/hugo19941994/hugofs:latest
+          image: ghcr.io/hugo19941994/hugofs:latest@sha256:d26fbd50eb8e0ec6d1f5a200476f38440b67ceb9c9f20bf56bddfeccb2cca9a2
           ports:
             - name: http
               containerPort: 8080

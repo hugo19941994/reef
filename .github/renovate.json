@@ -42,6 +42,16 @@
         "k8s/clusters/*/flux-system/gotk-components.yaml"
       ],
       "automerge": true
+    },
+    {
+      "description": "The blog image (built by hugofs CD as ghcr.io/hugo19941994/hugofs:latest): digest bumps are automerged once CI passes, then Flux deploys them.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/hugo19941994/hugofs"
+      ],
+      "automerge": true
     }
   ],
   "kubernetes": {

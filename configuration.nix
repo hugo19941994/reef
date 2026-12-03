@@ -100,9 +100,8 @@
       PermitRootLogin = "prohibit-password";
     };
   };
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMe++Go5VnWGDXPAnShJf6sFpXQPSwstuvOWTQikt3rs hfs@ken"
-  ];
+  # One key per device; see keys.nix.
+  users.users.root.openssh.authorizedKeys.keys = builtins.attrValues (import ./keys.nix);
 
   # Small box: compressed swap in RAM, keep the Nix store tidy.
   zramSwap.enable = true;

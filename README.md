@@ -78,7 +78,13 @@ kubectl --context octo get nodes
 A fresh install joins the tailnet by itself on first boot (`tailscaled-autoconnect`), using the
 `tailscale-auth-key` in `secrets/octo.yaml`: an OAuth client secret (scope Auth Keys: Write,
 tag `tag:octo`) that doesn't expire. octo is registered as `tag:octo`, pre-approved, with key
-expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet.
+expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet
+whose key is in `keys.nix`.
+
+**SSH keys** (`keys.nix`): one key per device, comment `<purpose>@<device>` (e.g.
+`octo@work-mbp`, a Secure Enclave key in Secretive). Adding or removing a device is a one-line
+PR. The same key should be in the Hetzner Cloud project's SSH keys, so the rescue system used
+by `scripts/reinstall.sh` accepts it.
 
 Before a reinstall, delete the old `octo` machine in the Tailscale admin console, so the new
 one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old

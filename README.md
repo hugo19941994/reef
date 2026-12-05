@@ -119,8 +119,8 @@ Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo 
 
 | Key | Where | Used for |
 |---|---|---|
-| `age1se1…` | Secure Enclave on the Mac (Touch ID) | Daily editing |
-| GPG `A40BC90C…4486` | GPG keyring, backed up off the Mac | Backup if the Mac is lost |
+| `age1tagpq1mqf…` | Secure Enclave on the Mac (Touch ID), post-quantum | Daily editing |
+| `age1pq15sf3w…` | Backup key: Apple Passwords + offline copy, post-quantum | Backup if the Mac is lost |
 | `age1j2sa…` | octo's SSH host key | Decrypting `secrets/*.yaml` at boot |
 | `age1gv6q…` | Flux, in the cluster (`sops-age` Secret) | Decrypting `k8s/**/*.sops.yaml` |
 

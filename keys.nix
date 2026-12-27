@@ -1,4 +1,4 @@
-# SSH public keys allowed to log into octo as root: one key per device.
+# SSH public keys allowed to log into octo and pi as root: one key per device.
 #
 # Adding a device: create a key on it (Secretive on macOS, Windows Hello / YubiKey
 # elsewhere), add a line here, open a PR. Removing a device: delete its line.

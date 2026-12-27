@@ -1,0 +1,74 @@
+# Raspberry Pi 4 (8 GB) at home, booting from a USB SSD.
+{
+  # The SSD is written from the stock NixOS aarch64 SD image: the Pi's firmware loads
+  # U-Boot from the FIRMWARE partition, and U-Boot reads /boot/extlinux on the root one.
+  # nixos-rebuild updates the kernel but not the FIRMWARE partition.
+  # Kernel: the LTS default on purpose. There's no remote console here to pick an older
+  # generation if a new kernel doesn't boot.
+  boot.loader.grub.enable = false;
+  boot.loader.generic-extlinux-compatible = {
+    enable = true;
+    configurationLimit = 10;
+  };
+  # Needed to find the root disk: PCIe -> USB controller -> USB SATA adapter.
+  boot.initrd.availableKernelModules = [
+    "pcie-brcmstb"
+    "reset-raspberrypi"
+    "xhci_pci"
+    "usb_storage"
+    "uas"
+  ];
+
+  fileSystems."/" = {
+    device = "/dev/disk/by-label/NIXOS_SD";
+    fsType = "ext4";
+    options = [ "noatime" ];
+  };
+
+  networking.hostName = "pi";
+  time.timeZone = "Europe/Madrid";
+
+  # Address by DHCP. The router must keep giving it 192.168.0.58: UniFi devices look for
+  # the controller there (UOS_SYSTEM_IP in compose.yaml).
+  networking.useNetworkd = true;
+  systemd.network.networks."10-lan" = {
+    matchConfig.Name = "end0"; # the built-in Ethernet port
+    networkConfig.DHCP = "yes";
+    # Same DHCP identity as any other OS on this Pi, so the router sees the same device.
+    dhcpV4Config.ClientIdentifier = "mac";
+  };
+
+  # SSH stays open on the home network too (keys only), in case Tailscale breaks.
+  services.openssh.openFirewall = true;
+
+  networking.firewall = {
+    enable = true;
+    trustedInterfaces = [ "tailscale0" ];
+    # Only for containers on the host network (Homebridge, Matterbridge). Ports published
+    # by Docker (UniFi, ASF) bypass this firewall.
+    interfaces.end0 = {
+      allowedTCPPorts = [
+        5540 # Matterbridge: Matter
+        8283 # Matterbridge: web UI
+        8485 # Matterbridge
+        8581 # Homebridge: web UI
+      ];
+      # Homebridge's bridges. The LG TV is a separate accessory that gets a new random
+      # port on every start, so this has to be the whole ephemeral range.
+      allowedTCPPortRanges = [
+        {
+          from = 32768;
+          to = 60999;
+        }
+      ];
+      allowedUDPPorts = [
+        5353 # mDNS: how Apple Home and Matter find the bridges
+        5540 # Matterbridge: Matter
+        5683 # Matterbridge: CoAP (Shelly)
+      ];
+    };
+  };
+
+  # Set once at install time. Do not change it when upgrading NixOS.
+  system.stateVersion = "27.05";
+}

@@ -53,7 +53,8 @@
     enable = true;
     trustedInterfaces = [ "tailscale0" ];
     # Only for containers on the host network (Homebridge, Matterbridge). Ports published
-    # by Docker (UniFi, ASF) bypass this firewall.
+    # by Docker (UniFi, ASF) bypass this firewall. oxyROMon (8000) is left out on purpose:
+    # it has no login, so only the tailnet can reach it.
     interfaces.end0 = {
       allowedTCPPorts = [
         5540 # Matterbridge: Matter

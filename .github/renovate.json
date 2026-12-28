@@ -19,7 +19,30 @@
     ],
     "automerge": true
   },
+  "customManagers": [
+    {
+      "description": "oxyROMon in pi/compose.yaml: the version (image tag and download URL) and the checksum of its GitHub release.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^pi/compose\\.yaml$/"
+      ],
+      "matchStrings": [
+        "localhost/oxyromon:(?<currentValue>\\S+)[\\s\\S]*?--checksum=sha256:(?<currentDigest>[a-f0-9]{64}) https://github\\.com/(?<depName>alucryd/oxyromon)/releases/download/\\S+"
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    }
+  ],
   "packageRules": [
+    {
+      "description": "Built on the Pi, not in any registry: updated by the custom manager above.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "localhost/oxyromon"
+      ],
+      "enabled": false
+    },
     {
       "description": "flake.nix follows nixos-unstable; nixpkgs only changes via daily lock file maintenance. Never let the nix manager propose switching branches.",
       "matchManagers": [

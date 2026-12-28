@@ -56,6 +56,7 @@
         pi = mkHost [
           ./pi/configuration.nix
           ./pi/containers.nix
+          ./pi/samba.nix
         ];
       };
 

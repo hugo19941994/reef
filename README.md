@@ -211,6 +211,8 @@ nginx user (uid 101) with a read-only root filesystem.
 - **Updates:** Renovate opens a PR for each new image version. They aren't automerged: export
   a UniFi backup before merging a UniFi one.
 - **Backups:** none yet.
+- **Boot firmware:** deploys also update the `FIRMWARE` partition (`pi/firmware.nix`). An older
+  generation doesn't undo that. The EEPROM is updated by hand (`rpi-eeprom-update`).
 - **SSH:** `ssh root@pi.tail12b39.ts.net`, or `root@192.168.0.58` if Tailscale is broken.
 
 **Install:** write the stock NixOS aarch64 SD image to the SSD, then, before the first boot,

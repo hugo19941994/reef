@@ -85,10 +85,10 @@ tag `tag:octo`) that doesn't expire. octo is registered as `tag:octo`, pre-appro
 expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet
 whose key is in `keys.nix`.
 
-**SSH keys** (`keys.nix`): one key per device, comment `<purpose>@<device>` (e.g.
-`octo@work-mbp`, a Secure Enclave key in Secretive). Adding or removing a device is a one-line
-PR. The same key should be in the Hetzner Cloud project's SSH keys, so the rescue system used
-by `scripts/reinstall.sh` accepts it.
+**SSH keys** (`keys.nix`): each machine has its own list, with one key per device, comment
+`<purpose>@<device>` (e.g. `octo@work-mbp`, a Secure Enclave key in Secretive). Adding or
+removing a device is a small PR. octo's key should also be in the Hetzner Cloud project's SSH
+keys, so the rescue system used by `scripts/reinstall.sh` accepts it.
 
 Before a reinstall, delete the old `octo` machine in the Tailscale admin console, so the new
 one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old
@@ -214,7 +214,7 @@ put these on its `NIXOS_SD` partition:
 
 - `/etc/ssh/ssh_host_ed25519_key` (mode 600), from `secrets/pi-host-key.yaml`, so the Pi can
   decrypt `secrets/pi.yaml`
-- `/root/.ssh/authorized_keys`, from `keys.nix`
+- `/root/.ssh/authorized_keys`, from the `pi` keys in `keys.nix`
 
 Boot it and deploy:
 

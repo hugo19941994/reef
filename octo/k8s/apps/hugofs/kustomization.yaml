@@ -1,6 +1,6 @@
 # The blog at https://hugofs.com (source: github.com/hugo19941994/hugofs).
 # One stateless nginx container serving the static site; cloudflared routes hugofs.com
-# to it (see k8s/apps/cloudflared/config.yaml).
+# to it (see octo/k8s/apps/cloudflared/config.yaml).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: hugofs

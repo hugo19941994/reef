@@ -41,7 +41,7 @@
         "flux"
       ],
       "matchFileNames": [
-        "k8s/clusters/*/flux-system/gotk-components.yaml"
+        "octo/k8s/cluster/flux-system/gotk-components.yaml"
       ],
       "automerge": true
     },
@@ -68,7 +68,7 @@
   ],
   "kubernetes": {
     "managerFilePatterns": [
-      "/^k8s/apps/.+\\.yaml$/"
+      "/^octo/k8s/apps/.+\\.yaml$/"
     ]
   }
 }

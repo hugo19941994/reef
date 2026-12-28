@@ -37,7 +37,7 @@ creation_rules:
   # Kubernetes Secrets decrypted by Flux with its own key, not octo's host key: a leak
   # from the cluster can't read the host's secrets. Only data fields are encrypted, so
   # diffs stay readable.
-  - path_regex: ^k8s/.*\.sops\.yaml$
+  - path_regex: ^octo/k8s/.*\.sops\.yaml$
     encrypted_regex: ^(data|stringData)$
     key_groups:
       - age: [*hugo_se, *hugo_backup, *flux]

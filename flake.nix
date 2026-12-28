@@ -47,10 +47,10 @@
         # Hetzner Cloud server
         octo = mkHost [
           disko.nixosModules.disko
-          ./disk-config.nix
-          ./configuration.nix
-          ./flux.nix
-          ./storagebox.nix
+          ./octo/disk-config.nix
+          ./octo/configuration.nix
+          ./octo/flux.nix
+          ./octo/storagebox.nix
         ];
         # Raspberry Pi 4 at home
         pi = mkHost [

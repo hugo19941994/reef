@@ -1,12 +1,12 @@
 # Flux (GitOps for everything inside k3s), bootstrapped by NixOS so a fresh install
 # needs no manual steps:
 #
-#   1. k3s auto-deploys Flux's own manifests (k8s/clusters/octo/flux-system/), the same
+#   1. k3s auto-deploys Flux's own manifests (octo/k8s/cluster/flux-system/), the same
 #      files Flux then keeps applying itself. Both read them from the same commit, so they
 #      never disagree.
 #   2. flux-sops-age creates the sops-age Secret from sops-nix, so Flux can decrypt
-#      k8s/**/*.sops.yaml.
-#   3. Flux syncs k8s/clusters/octo from GitHub and manages everything in it.
+#      octo/k8s/**/*.sops.yaml.
+#   3. Flux syncs octo/k8s/cluster from GitHub and manages everything in it.
 #
 # Flux upgrades come from Renovate (flux manager) bumping gotk-components.yaml.
 #
@@ -14,7 +14,7 @@
 #   flux --context octo get all          # if the flux CLI is installed on the Mac
 { config, ... }:
 let
-  fluxDir = ./k8s/clusters/octo/flux-system;
+  fluxDir = ./k8s/cluster/flux-system;
 in
 {
   services.k3s.manifests = {
@@ -24,7 +24,7 @@ in
 
   # Flux's age private key (its public key is &flux in .sops.yaml).
   sops.secrets.flux-age-key = {
-    sopsFile = ./secrets/flux.yaml;
+    sopsFile = ../secrets/flux.yaml;
     restartUnits = [ "flux-sops-age.service" ];
   };
 

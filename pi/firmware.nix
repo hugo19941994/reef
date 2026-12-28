@@ -30,9 +30,19 @@ in
       package = pi4Firmware;
       uboot.enable = true;
     };
-    # The one from the NixOS SD image, which this Pi is known to boot with. The profile's
-    # own adds camera, display and audio settings that a Pi without a screen doesn't need.
-    configtxt.file = ./config.txt;
+    # config.txt: the profile's defaults, without what a Pi with no screen doesn't need.
+    configtxt = {
+      settings.all = {
+        camera_auto_detect = null;
+        display_auto_detect = null;
+        disable_fw_kms_setup = null; # graphics
+        max_framebuffers = null; # graphics
+        dtparam = null; # audio
+      };
+      # As in the NixOS SD image. Should be the default, but reports differ.
+      settings.pi4.enable_gic = true;
+      deviceTreeOverlays.all = [ ]; # graphics (vc4-kms-v3d)
+    };
   };
 
   # The firmware module turns this off for device tree overlays, which we don't use. Keep

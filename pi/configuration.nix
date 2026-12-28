@@ -34,8 +34,14 @@
   systemd.network.networks."10-lan" = {
     matchConfig.Name = "end0"; # the built-in Ethernet port
     networkConfig.DHCP = "yes";
-    # Same DHCP identity as any other OS on this Pi, so the router sees the same device.
-    dhcpV4Config.ClientIdentifier = "mac";
+    dhcpV4Config = {
+      # Same DHCP identity as any other OS on this Pi, so the router sees the same device.
+      ClientIdentifier = "mac";
+      # Keep the address across restarts: the UniFi devices look for their server there.
+      # The router decides, so also reserve it there.
+      RequestAddress = "192.168.0.58";
+      SendRelease = false;
+    };
   };
 
   # SSH stays open on the home network too (keys only), in case Tailscale breaks.

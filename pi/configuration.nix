@@ -1,15 +1,17 @@
 # Raspberry Pi 4 (8 GB) at home, booting from a USB SSD.
+{ pkgs, ... }:
 {
   # The SSD is written from the stock NixOS aarch64 SD image: the Pi's firmware loads
   # U-Boot from the FIRMWARE partition, and U-Boot reads /boot/extlinux on the root one.
   # nixos-rebuild updates the kernel but not the FIRMWARE partition.
-  # Kernel: the LTS default on purpose. There's no remote console here to pick an older
-  # generation if a new kernel doesn't boot.
   boot.loader.grub.enable = false;
   boot.loader.generic-extlinux-compatible = {
     enable = true;
     configurationLimit = 10;
   };
+  # Newest kernel, like octo. If one doesn't boot, there's no remote console here: pick an
+  # older generation in the boot menu with a screen and keyboard.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   # Needed to find the root disk: PCIe -> USB controller -> USB SATA adapter.
   boot.initrd.availableKernelModules = [
     "pcie-brcmstb"

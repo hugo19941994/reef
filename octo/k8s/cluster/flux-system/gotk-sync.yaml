@@ -1,5 +1,5 @@
 # Flux watches this repo (public, over HTTPS, no credentials) and applies
-# k8s/clusters/octo, including this flux-system directory: Flux manages itself.
+# octo/k8s/cluster, including this flux-system directory: Flux manages itself.
 # k3s applies the same file on a fresh install (see flux.nix), so Flux starts by itself.
 ---
 apiVersion: source.toolkit.fluxcd.io/v1
@@ -20,7 +20,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
-  path: ./k8s/clusters/octo
+  path: ./octo/k8s/cluster
   prune: true
   sourceRef:
     kind: GitRepository

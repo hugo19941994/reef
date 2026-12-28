@@ -7,7 +7,7 @@
 #   - SSH clients don't see a changed host key
 #
 # Usage: boot the Hetzner rescue system, then from the repo root:
-#   scripts/reinstall.sh [root@2.31.221.121]
+#   octo/reinstall.sh [root@2.31.221.121]
 set -euo pipefail
 
 target=${1:-root@2.31.221.121}

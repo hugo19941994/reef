@@ -1,5 +1,5 @@
 {
-  description = "NixOS configs for the reef Hetzner project";
+  description = "NixOS configs for reef: octo (Hetzner) and pi (home)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -24,22 +24,38 @@
         "x86_64-linux"
         "aarch64-linux"
       ];
+
+      # What every machine gets: secrets, SSH, Tailscale, auto-deploy, auto-reboot.
+      mkHost =
+        modules:
+        nixpkgs.lib.nixosSystem {
+          system = "aarch64-linux";
+          modules = [
+            sops-nix.nixosModules.sops
+            ./common.nix
+            ./secrets.nix
+            ./deploy.nix
+            ./auto-reboot.nix
+            # Lets `nixos-version --configuration-revision` show the deployed git commit.
+            { system.configurationRevision = self.rev or self.dirtyRev or null; }
+          ]
+          ++ modules;
+        };
     in
     {
-      nixosConfigurations.octo = nixpkgs.lib.nixosSystem {
-        system = "aarch64-linux";
-        modules = [
+      nixosConfigurations = {
+        # Hetzner Cloud server
+        octo = mkHost [
           disko.nixosModules.disko
-          sops-nix.nixosModules.sops
           ./disk-config.nix
-          ./secrets.nix
           ./configuration.nix
-          ./deploy.nix
-          ./auto-reboot.nix
           ./flux.nix
           ./storagebox.nix
-          # Lets `nixos-version --configuration-revision` show the deployed git commit.
-          { system.configurationRevision = self.rev or self.dirtyRev or null; }
+        ];
+        # Raspberry Pi 4 at home
+        pi = mkHost [
+          ./pi/configuration.nix
+          ./pi/containers.nix
         ];
       };
 

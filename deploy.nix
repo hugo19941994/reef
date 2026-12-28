@@ -44,7 +44,7 @@ in
       echo "$rev" > ${stateDir}/last-rev
 
       echo "Deploying $rev"
-      nixos-rebuild switch --refresh --flake "${flakeUrl}&rev=$rev#octo"
+      nixos-rebuild switch --refresh --flake "${flakeUrl}&rev=$rev#${config.networking.hostName}"
       echo "Deployed $rev"
     '';
   };

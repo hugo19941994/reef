@@ -4,7 +4,9 @@
     "config:recommended",
     "helpers:pinGitHubActionDigests"
   ],
-  "dependencyDashboard": false,
+  "dependencyDashboard": {
+    "enabled": false
+  },
   "timezone": "Europe/Madrid",
   "nix": {
     "enabled": true
@@ -52,6 +54,16 @@
         "ghcr.io/hugo19941994/hugofs"
       ],
       "automerge": true
+    },
+    {
+      "description": "Homebridge's image tags are dates (2026-07-31), which Renovate doesn't compare as versions by default, so it would never offer an update.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "homebridge/homebridge"
+      ],
+      "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
     }
   ],
   "kubernetes": {

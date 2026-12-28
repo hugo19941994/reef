@@ -34,9 +34,10 @@ jobs:
       - name: Dead code (deadnix)
         run: nix run nixpkgs#deadnix -- --fail .
 
-  # Build octo's full system, as reef-deploy would. Catches what evaluation alone misses
+  # Build each machine's full system, as reef-deploy would. Catches what evaluation alone misses
   # (packages that fail to build, broken updates in flake.lock), so lock file updates are
-  # only merged when this passes. Runs natively on an ARM runner, like octo (aarch64).
+  # only merged when this passes. Runs natively on an ARM runner, like octo and pi (aarch64).
+  # One job for both: the ruleset on main requires a check named `build`.
   build:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 30
@@ -48,3 +49,6 @@ jobs:
 
       - name: Build octo's system
         run: nix build .#nixosConfigurations.octo.config.system.build.toplevel --print-build-logs
+
+      - name: Build pi's system
+        run: nix build .#nixosConfigurations.pi.config.system.build.toplevel --print-build-logs

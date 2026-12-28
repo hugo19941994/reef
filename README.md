@@ -2,13 +2,17 @@
   <img src=".github/logo.svg" alt="reef" width="420">
 </p>
 
-NixOS configurations for the `reef` Hetzner Cloud project, deployed from a Mac.
+NixOS configurations for `octo` (Hetzner Cloud) and `pi` (Raspberry Pi 4 at home), deployed from a Mac.
 
 ## Machines
 
 | Host | Type | IPv4 | IPv6 |
 |------|------|------|------|
 | `octo` | CAX11 (ARM64), k3s | `2.31.221.121` | `2a01:4f8:c013:3c9::1/64` |
+| `pi` | Raspberry Pi 4 (8 GB), USB SSD, Docker Compose | `192.168.0.58` (home network) | – |
+
+Shared settings are in `common.nix`; the Pi's own are in `pi/`. Unless it says otherwise, the
+rest of this README is about octo.
 
 
 ## Prerequisites (on the Mac)
@@ -31,8 +35,8 @@ can decrypt `secrets/octo.yaml` immediately and `ssh root@octo` keeps the same h
 
 ## Deploy changes
 
-**Automatic:** push to `main`. Within ~1 minute octo pulls the new commit and runs
-`nixos-rebuild switch` on itself (see `deploy.nix`). Watch it with:
+**Automatic:** push to `main`. Within ~1 minute octo and pi pull the new commit and run
+`nixos-rebuild switch` on themselves (see `deploy.nix`). Watch it with:
 
 ```sh
 ssh root@octo.tail12b39.ts.net journalctl -u reef-deploy -f
@@ -81,10 +85,10 @@ tag `tag:octo`) that doesn't expire. octo is registered as `tag:octo`, pre-appro
 expiry off. Afterwards `ssh root@octo.tail12b39.ts.net` works from any device on the tailnet
 whose key is in `keys.nix`.
 
-**SSH keys** (`keys.nix`): one key per device, comment `<purpose>@<device>` (e.g.
-`octo@work-mbp`, a Secure Enclave key in Secretive). Adding or removing a device is a one-line
-PR. The same key should be in the Hetzner Cloud project's SSH keys, so the rescue system used
-by `scripts/reinstall.sh` accepts it.
+**SSH keys** (`keys.nix`): each machine has its own list, with one key per device, comment
+`<purpose>@<device>` (e.g. `octo@work-mbp`, a Secure Enclave key in Secretive). Adding or
+removing a device is a small PR. octo's key should also be in the Hetzner Cloud project's SSH
+keys, so the rescue system used by `scripts/reinstall.sh` accepts it.
 
 Before a reinstall, delete the old `octo` machine in the Tailscale admin console, so the new
 one gets the name `octo` (not `octo-1`). Its Tailscale IP will change; k3s still lists the old
@@ -121,7 +125,8 @@ Encrypted with [sops](https://github.com/getsops/sops) + age, decrypted on octo 
 |---|---|---|
 | `age1tagpq1mqf…` | Secure Enclave on the Mac (Touch ID), post-quantum | Daily editing |
 | `age1pq15sf3w…` | Backup key: Apple Passwords + offline copy, post-quantum | Backup if the Mac is lost |
-| `age1j2sa…` | octo's SSH host key | Decrypting `secrets/*.yaml` at boot |
+| `age1j2sa…` | octo's SSH host key | Decrypting `secrets/octo.yaml` and `secrets/flux.yaml` at boot |
+| `age1ttxm…` | pi's SSH host key | Decrypting `secrets/pi.yaml` at boot |
 | `age1gv6q…` | Flux, in the cluster (`sops-age` Secret) | Decrypting `k8s/**/*.sops.yaml` |
 
 ```sh
@@ -187,6 +192,43 @@ a new `latest` on every push to its `main`; Renovate opens a digest bump, which 
 **automerged** once `check` and `build` pass, and Flux rolls it out. It runs as the image's
 nginx user (uid 101) with a read-only root filesystem.
 
+## Raspberry Pi
+
+`pi/compose.yaml` runs Homebridge, Matterbridge, UniFi OS Server and ArchiSteamFarm
+(`pi/containers.nix`). Their data is in `/srv` on the Pi, never in this public repo.
+
+| App | URL |
+|---|---|
+| Homebridge | http://192.168.0.58:8581 |
+| Matterbridge | http://192.168.0.58:8283 |
+| UniFi | https://192.168.0.58:11443 |
+| ArchiSteamFarm | http://192.168.0.58:1242 |
+
+- **Updates:** Renovate opens a PR for each new image version. They aren't automerged: export
+  a UniFi backup before merging a UniFi one.
+- **Backups:** none yet.
+- **SSH:** `ssh root@pi.tail12b39.ts.net`, or `root@192.168.0.58` if Tailscale is broken.
+
+**Install:** write the stock NixOS aarch64 SD image to the SSD, then, before the first boot,
+put these on its `NIXOS_SD` partition:
+
+- `/etc/ssh/ssh_host_ed25519_key` (mode 600), from `secrets/pi-host-key.yaml`, so the Pi can
+  decrypt `secrets/pi.yaml`
+- `/root/.ssh/authorized_keys`, from the `pi` keys in `keys.nix`
+
+Boot it and deploy:
+
+```sh
+nix run nixpkgs#nixos-rebuild -- switch --flake .#pi \
+  --target-host root@192.168.0.58 --build-host root@192.168.0.58
+```
+
+The apps don't start until their data is in `/srv` (copied from the old system, keeping owners):
+
+```sh
+touch /srv/.data-restored && systemctl start pi-containers
+```
+
 ## Tooling
 
 | Command | What it does |
@@ -197,8 +239,8 @@ nginx user (uid 101) with a read-only root filesystem.
 | `nix run nixpkgs#deadnix -- --fail .` | Find unused code |
 
 CI (`.github/workflows/check.yml`) runs all four on every push and PR, plus a `build` job that
-builds octo's full system natively on an ARM runner (octo is aarch64). A red `build` means
-octo would fail to deploy that commit.
+builds both machines' full systems natively on an ARM runner (both are aarch64). A red `build`
+means one of them would fail to deploy that commit.
 
 A ruleset on `main` requires `check` and `build` to pass before merging, and blocks deleting
 or force-pushing `main`. Repo admins can bypass it in an emergency.
@@ -207,8 +249,9 @@ or force-pushing `main`. Repo admins can bypass it in an emergency.
 - `flake.lock` updates, daily before 6am (Madrid); **automerged** once `check` and `build` pass, then deployed by octo
 - GitHub Actions versions
 - The blog image digest (`k8s/apps/hugofs/`); **automerged** once `check` and `build` pass, then deployed by Flux
-- Nothing else for nixpkgs: octo follows `nixos-unstable`, so lock file maintenance brings everything. That includes k3s, which follows nixpkgs' default version (new Kubernetes minors arrive automatically).
+- The Pi's container images (`pi/compose.yaml`); merged by hand
+- Nothing else for nixpkgs: both machines follow `nixos-unstable`, so lock file maintenance brings everything. That includes k3s, which follows nixpkgs' default version (new Kubernetes minors arrive automatically).
 
 Merged PRs deploy to octo automatically (see above). A new kernel takes effect after a reboot:
-`auto-reboot.nix` reboots octo at 06:30 (Madrid) when the deployed kernel differs from the running
+`auto-reboot.nix` reboots each machine at 06:30 (Madrid) when the deployed kernel differs from the running
 one (`journalctl -u reboot-if-needed`). **Never change `system.stateVersion`.**

@@ -1,0 +1,84 @@
+# The Pi's apps, started by containers.nix. Data lives in /srv.
+# This repo is public: no secrets here.
+name: pi
+
+services:
+  homebridge:
+    image: homebridge/homebridge:2026-12-22
+    container_name: homebridge
+    restart: always
+    network_mode: host
+    volumes:
+      - /srv/homebridge:/homebridge
+
+  matterbridge:
+    image: luligu/matterbridge:3.11.9
+    container_name: matterbridge
+    restart: always
+    network_mode: host
+    volumes:
+      - /srv/matterbridge/Matterbridge:/root/Matterbridge
+      - /srv/matterbridge/.matterbridge:/root/.matterbridge
+      - /srv/matterbridge/.mattercert:/root/.mattercert
+
+  # Updates can migrate the database, which a NixOS rollback doesn't undo. Export a backup
+  # from the UniFi UI before merging one.
+  unifi-os-server:
+    image: ghcr.io/lemker/unifi-os-server:v2.0.0
+    container_name: unifi-os-server
+    restart: unless-stopped
+    cgroup: host
+    pids_limit: 65536
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    extra_hosts:
+      host.docker.internal: host-gateway
+      host.containers.internal: host-gateway
+    tmpfs:
+      - /run:exec
+      - /run/lock
+      - /tmp:exec
+      - /var/lib/journal
+      - /var/opt/unifi/tmp:size=64m
+    environment:
+      - UOS_SYSTEM_IP=192.168.0.58
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - /srv/unifi-os-server/persistent:/persistent
+      - /srv/unifi-os-server/var-log:/var/log
+      - /srv/unifi-os-server/data:/data
+      - /srv/unifi-os-server/srv:/srv
+      - /srv/unifi-os-server/var-lib-unifi:/var/lib/unifi
+      - /srv/unifi-os-server/var-lib-mongodb:/var/lib/mongodb
+      - /srv/unifi-os-server/etc-rabbitmq-ssl:/etc/rabbitmq/ssl
+    ports:
+      - 11443:443
+      - 9543:9543 # Optional
+      - 6789:6789 # Optional
+      - 8080:8080
+      - 8443:8443 # Optional
+      - 8444:8444 # Optional
+      - 3478:3478/udp # Optional
+      - 5514:5514/udp # Optional
+      - 10001:10002/udp # Device discovery
+      - 127.0.0.1:11084:11084 # Optional
+      - 5671:5671 # Optional
+      - 8880:8880 # Optional
+      - 8881:8881 # Optional
+      - 8882:8882 # Optional
+    healthcheck:
+      test: curl --fail http://127.0.0.1/api/ping || exit 1
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  asf:
+    image: justarchi/archisteamfarm:7.0.0.12
+    container_name: asf
+    restart: unless-stopped
+    ports:
+      - "1242:1242"
+    volumes:
+      - /srv/asf/config:/app/config
+      - /srv/asf/plugins:/app/plugins

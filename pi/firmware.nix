@@ -45,7 +45,10 @@ in
     };
   };
 
-  # The firmware module turns this off for device tree overlays, which we don't use. Keep
-  # each kernel's own device tree.
+  # The device tree tells Linux what hardware the Pi has. Use the one built with each kernel,
+  # so they always match, also when picking an older generation. uboot.enable would turn this
+  # off and use the one on the FIRMWARE partition, made for Raspberry Pi's own kernel.
+  # The catch: overlays in config.txt (some HATs, screens and fans need them) are ignored. If
+  # we ever need one, use hardware.deviceTree.overlays or set this to false.
   boot.loader.generic-extlinux-compatible.useGenerationDeviceTree = true;
 }

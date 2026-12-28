@@ -7,6 +7,8 @@
     disko.inputs.nixpkgs.follows = "nixpkgs";
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+    nixos-hardware.url = "github:NixOS/nixos-hardware";
+    nixos-hardware.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -15,6 +17,7 @@
       nixpkgs,
       disko,
       sops-nix,
+      nixos-hardware,
       ...
     }:
     let
@@ -56,6 +59,9 @@
         pi = mkHost [
           ./pi/configuration.nix
           ./pi/containers.nix
+          "${nixos-hardware}/raspberry-pi/common/firmware.nix"
+          "${nixos-hardware}/raspberry-pi/common/config-txt.nix"
+          ./pi/firmware.nix
           ./pi/samba.nix
         ];
       };

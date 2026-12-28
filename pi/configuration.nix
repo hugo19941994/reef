@@ -3,7 +3,7 @@
 {
   # The SSD is written from the stock NixOS aarch64 SD image: the Pi's firmware loads
   # U-Boot from the FIRMWARE partition, and U-Boot reads /boot/extlinux on the root one.
-  # nixos-rebuild updates the kernel but not the FIRMWARE partition.
+  # firmware.nix keeps the FIRMWARE partition up to date.
   boot.loader.grub.enable = false;
   boot.loader.generic-extlinux-compatible = {
     enable = true;

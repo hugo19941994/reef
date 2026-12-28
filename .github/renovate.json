@@ -64,6 +64,18 @@
         "homebridge/homebridge"
       ],
       "versioning": "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$"
+    },
+    {
+      "description": "ArchiSteamFarm publishes pre-releases as ordinary image tags. Look versions up in its GitHub releases, which do mark them, so only stable ones are offered.",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "justarchi/archisteamfarm"
+      ],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "JustArchiNET/ArchiSteamFarm",
+      "versioning": "docker"
     }
   ],
   "kubernetes": {

@@ -24,13 +24,17 @@ services:
   # Updates can migrate the database, which a NixOS rollback doesn't undo. Export a backup
   # from the UniFi UI before merging one.
   unifi-os-server:
-    image: ghcr.io/lemker/unifi-os-server:v1.8.0
+    image: ghcr.io/lemker/unifi-os-server:v2.0.0
     container_name: unifi-os-server
     restart: unless-stopped
     cgroup: host
+    pids_limit: 65536
     cap_add:
       - NET_RAW
       - NET_ADMIN
+    extra_hosts:
+      host.docker.internal: host-gateway
+      host.containers.internal: host-gateway
     tmpfs:
       - /run:exec
       - /run/lock
@@ -50,20 +54,24 @@ services:
       - /srv/unifi-os-server/etc-rabbitmq-ssl:/etc/rabbitmq/ssl
     ports:
       - 11443:443
-      - 5005:5005 # Optional
       - 9543:9543 # Optional
       - 6789:6789 # Optional
       - 8080:8080
       - 8443:8443 # Optional
       - 8444:8444 # Optional
-      - 3478:3478/udp
+      - 3478:3478/udp # Optional
       - 5514:5514/udp # Optional
-      - 10003:10003/udp
-      - 11084:11084 # Optional
+      - 10001:10002/udp # Device discovery
+      - 127.0.0.1:11084:11084 # Optional
       - 5671:5671 # Optional
       - 8880:8880 # Optional
       - 8881:8881 # Optional
       - 8882:8882 # Optional
+    healthcheck:
+      test: curl --fail http://127.0.0.1/api/ping || exit 1
+      interval: 60s
+      timeout: 5s
+      retries: 3
 
   asf:
     image: justarchi/archisteamfarm:7.0.0.12

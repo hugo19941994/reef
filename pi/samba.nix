@@ -12,13 +12,22 @@ let
 in
 {
   # Only for the share: no login shell, SSH key or sudo.
+  # Fixed IDs, because oxyROMon runs as this user in its container (compose.yaml).
   users.users.${user} = {
     isSystemUser = true;
+    uid = 994;
     group = user;
   };
-  users.groups.${user} = { };
+  users.groups.${user}.gid = 992;
 
-  systemd.tmpfiles.rules = [ "d ${folder} 0750 ${user} ${user} -" ];
+  systemd.tmpfiles.rules = [
+    "d ${folder} 0750 ${user} ${user} -"
+    # oxyROMon: its database, the ROMs it manages, and new ROMs to import.
+    "d /srv/oxyromon 0750 ${user} ${user} -"
+    "d ${folder}/roms 0750 ${user} ${user} -"
+    "d ${folder}/roms/library 0750 ${user} ${user} -"
+    "d ${folder}/roms/import 0750 ${user} ${user} -"
+  ];
 
   services.samba = {
     enable = true;

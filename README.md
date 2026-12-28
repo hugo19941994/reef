@@ -195,7 +195,7 @@ nginx user (uid 101) with a read-only root filesystem.
 
 ## Raspberry Pi
 
-`pi/compose.yaml` runs Homebridge, Matterbridge, UniFi OS Server and ArchiSteamFarm
+`pi/compose.yaml` runs Homebridge, Matterbridge, UniFi OS Server, ArchiSteamFarm and oxyROMon
 (`pi/containers.nix`). Their data is in `/srv` on the Pi, never in this public repo.
 
 | App | URL |
@@ -204,10 +204,18 @@ nginx user (uid 101) with a read-only root filesystem.
 | Matterbridge | http://192.168.0.58:8283 |
 | UniFi | https://192.168.0.58:11443 |
 | ArchiSteamFarm | http://192.168.0.58:1242 |
+| oxyROMon | http://pi.tail12b39.ts.net:8000 (Tailscale only: it has no login) |
 
 - **File share:** `smb://192.168.0.58/share`, or `smb://pi.tail12b39.ts.net/share` over
   Tailscale (`pi/samba.nix`, files in `/srv/share`). User `smb`; password:
   `sops decrypt --extract '["smb-password"]' secrets/pi.yaml`.
+- **ROMs:** oxyROMon keeps them in `roms/library` on the file share. Import DAT files in its web
+  UI, put new ROMs in `roms/import`, then:
+
+  ```sh
+  docker exec -it oxyromon oxyromon import-roms /roms/import   # moves the ROMs it recognises
+  docker exec -it oxyromon oxyromon sort-roms                  # shows every move and asks first
+  ```
 - **Updates:** Renovate opens a PR for each new image version. They aren't automerged: export
   a UniFi backup before merging a UniFi one.
 - **Backups:** none yet.

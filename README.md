@@ -205,6 +205,9 @@ nginx user (uid 101) with a read-only root filesystem.
 | UniFi | https://192.168.0.58:11443 |
 | ArchiSteamFarm | http://192.168.0.58:1242 |
 
+- **File share:** `smb://192.168.0.58/share`, or `smb://pi.tail12b39.ts.net/share` over
+  Tailscale (`pi/samba.nix`, files in `/srv/share`). User `smb`; password:
+  `sops decrypt --extract '["smb-password"]' secrets/pi.yaml`.
 - **Updates:** Renovate opens a PR for each new image version. They aren't automerged: export
   a UniFi backup before merging a UniFi one.
 - **Backups:** none yet.

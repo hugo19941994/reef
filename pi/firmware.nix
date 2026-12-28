@@ -30,7 +30,8 @@ in
       package = pi4Firmware;
       uboot.enable = true;
     };
-    # The one from the NixOS SD image, unchanged.
+    # The one from the NixOS SD image, which this Pi is known to boot with. The profile's
+    # own adds camera, display and audio settings that a Pi without a screen doesn't need.
     configtxt.file = ./config.txt;
   };
 

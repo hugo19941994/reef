@@ -57,10 +57,9 @@
         ];
         # Raspberry Pi 4 at home
         pi = mkHost [
+          nixos-hardware.nixosModules.raspberry-pi-4
           ./pi/configuration.nix
           ./pi/containers.nix
-          "${nixos-hardware}/raspberry-pi/common/firmware.nix"
-          "${nixos-hardware}/raspberry-pi/common/config-txt.nix"
           ./pi/firmware.nix
           ./pi/samba.nix
         ];

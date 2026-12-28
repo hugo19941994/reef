@@ -51,6 +51,15 @@
     btop
   ];
 
+  # zsh as the login shell, also for root. Completion is on by default. Bash stays
+  # installed, and scripts and services still use it.
+  programs.zsh = {
+    enable = true;
+    # Without a ~/.zshrc, zsh would start its setup wizard on login.
+    shellInit = "zsh-newuser-install() { :; }";
+  };
+  users.defaultUserShell = pkgs.zsh;
+
   # Neovim as the editor; `vi` and `vim` still work as aliases.
   programs.neovim = {
     enable = true;

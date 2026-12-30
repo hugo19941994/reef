@@ -37,7 +37,9 @@ in
     settings = {
       global = {
         "server min protocol" = "SMB3";
-        "server smb encrypt" = "required";
+        # Encrypt only for clients that ask: the Pi 4 has no AES hardware, so encrypting is slow.
+        # Tailscale encrypts its own traffic, but on the home network files go unencrypted.
+        "server smb encrypt" = "if_required";
         "smb ports" = 445;
         "map to guest" = "never";
         "load printers" = false;

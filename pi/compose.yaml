@@ -4,7 +4,7 @@ name: pi
 
 services:
   homebridge:
-    image: homebridge/homebridge:2026-12-22
+    image: homebridge/homebridge:2026-12-31
     container_name: homebridge
     restart: always
     network_mode: host

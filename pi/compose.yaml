@@ -12,7 +12,7 @@ services:
       - /srv/homebridge:/homebridge
 
   matterbridge:
-    image: luligu/matterbridge:3.11.9
+    image: luligu/matterbridge:3.11.10
     container_name: matterbridge
     restart: always
     network_mode: host

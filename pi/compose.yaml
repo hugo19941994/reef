@@ -74,7 +74,7 @@ services:
       retries: 3
 
   asf:
-    image: justarchi/archisteamfarm:7.0.0.12
+    image: justarchi/archisteamfarm:7.0.1.10
     container_name: asf
     restart: unless-stopped
     ports:
